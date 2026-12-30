@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://gibs.earthdata.nasa.gov; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com;script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://gibs.earthdata.nasa.gov; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00121E">
@@ -3627,13 +3627,15 @@ return {
 
 /* ---------- mesa del analista (la agrega la plataforma) ----------
    Buscar, marcar objetivos (embarcaciones o actores), recibir avisos, citar y descargar. Todo queda en el
-   equipo de quien consulta: nada se manda a ningún lado. Los nombres son de terceros y van escapados.
+   equipo de quien consulta, salvo la lista de quien tiene la llave de los avisos por correo y los activa.
+   Los nombres son de terceros y van escapados.
    Los avisos dicen lo que cambió en la señal; no dicen por qué. */
 (() => {
 const CLAVE = 'proteo-analista', MIN = 60000;
 const S = {objetivos: {}, actores: [], avisos: [], zonas: {}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch (e) { /* sin guardado previo */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
+const escribir = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
+const guardar = () => { escribir(); sincronizar(); };
 const libre = f => /^station(:|$)|kystverket|digitraffic/i.test(f || '');          // AISHub no permite pasar sus posiciones
 const paisDe = z => z ? D.nombres[z] : null;
 const hace = t => { const m = Math.max(0, Math.round((Date.now() - t) / MIN)); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 2880 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
@@ -3773,16 +3775,59 @@ function mostrarZona(z) {
   irA(ESCENAS.some(e => e.k === z.escena) ? z.escena : 'trafico');
   enfocar(...WL(z.lon, z.lat), 8);
 }
-/* lo que se sigue, para la tarea que avisa con la página cerrada */
-function bajarLista() {
-  const lista = {version: 1, barcos: Object.entries(S.objetivos).map(([mmsi, o]) => ({mmsi: +mmsi, nombre: o.n})),
-    zonas: Object.values(S.zonas).map(z => ({titulo: z.titulo, lat: z.lat, lon: z.lon, millas: z.radio}))};
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(lista, null, 1)], {type: 'application/json'}));
-  a.download = 'objetivos.json';
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+/* ---------- avisos por correo con la página cerrada ----------
+   Dos pasos: marcar lo que se sigue y dar el correo. La lista va a un repositorio privado de la Fundación, que la revisa
+   cada hora. Hace falta la llave de esa lista, que se pega una sola vez (dirección de la página con #avisos); sin ella la
+   sección no aparece y no sale nada de este equipo. La llave solo permite cambiar esa lista. */
+const LISTA = 'https://api.github.com/repos/fundacion-sherman-kent/proteo-avisos/actions/variables', K_LLAVE = 'proteo-avisos-llave';
+const CORREO = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
+const llave = () => { try { return localStorage.getItem(K_LLAVE) || ''; } catch (e) { return ''; } };
+let dicho = '', pendiente = 0, intento = {v: '', t: 0};
+const listaAhora = activa => JSON.stringify({version: 1, para: S.correo || '',
+  barcos: activa ? Object.entries(S.objetivos).map(([mmsi, o]) => ({mmsi: +mmsi, nombre: o.n})) : [],
+  zonas: activa ? Object.values(S.zonas).map(z => ({titulo: z.titulo, lat: z.lat, lon: z.lon, millas: z.radio})) : []});
+const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const enLista = () => `${cuantos(Object.keys(S.objetivos).length, 'barco', 'barcos')} y ${cuantos(Object.keys(S.zonas).length, 'lugar', 'lugares')}`;
+async function mandar(activa) {
+  const value = listaAhora(activa);
+  const pedir = (url, method) => fetch(url, {method, referrerPolicy: 'no-referrer', body: JSON.stringify({name: 'PROTEO_LISTA', value}),
+    headers: {Authorization: `Bearer ${llave()}`, Accept: 'application/vnd.github+json'}});
+  try {
+    let r = await pedir(`${LISTA}/PROTEO_LISTA`, 'PATCH');
+    if (r.status === 404) r = await pedir(LISTA, 'POST');
+    if (!r.ok) throw r.status;
+    S.activos = activa; S.enviada = activa ? value : '';
+    dicho = activa ? '' : 'Avisos desactivados.';
+  } catch (e) {
+    dicho = [401, 403, 404].includes(e) || e instanceof TypeError && /header/i.test(e.message) ? 'No se guardó: la llave no sirve o venció.'
+      : 'No se guardó. Revise la conexión e intente de nuevo.';
+  }
+  escribir();
+  if (!cajon.hidden && pestania === 'objetivos' && !cajon.contains(document.activeElement?.matches('input') ? document.activeElement : null)) pintar();
 }
+/* con los avisos activos, lo que se marca o se quita llega solo a la lista */
+function sincronizar() {
+  if (!S.activos || !llave()) return;
+  const v = listaAhora(true);
+  if (v === S.enviada || (v === intento.v && Date.now() - intento.t < 5 * MIN)) return;
+  intento = {v, t: Date.now()};
+  clearTimeout(pendiente);
+  pendiente = setTimeout(() => mandar(true), 3000);
+}
+function vistaCorreo() {
+  if (!llave()) return location.hash !== '#avisos' ? '' : `<h4>Avisos por correo<\/h4><p class="nota">Pegue la llave de su lista privada. Se hace una sola vez y queda en este equipo.<\/p>
+  <input type="password" data-llave placeholder="Llave" autocomplete="off" aria-label="Llave de la lista"><p>${bt('llave', '', 'Guardar la llave')}<\/p>`;
+  return `<h4>Avisos por correo<\/h4><p class="nota">Marque barcos o siga lugares, escriba su correo y active.<\/p>
+  <input type="email" data-correo value="${esc(S.correo || '')}" placeholder="Su correo" aria-label="Su correo">
+  <p>${bt('activar', '', S.activos ? 'Cambiar el correo' : 'Activar avisos')}${S.activos ? bt('desactivar', '', 'Desactivar') : ''}<\/p>
+  <p class="nota" role="status">${esc(dicho || (S.activos ? `Activos: ${enLista()}, a ${S.correo}. Lo que marque o quite se actualiza solo.` : `Sin activar. Tiene ${enLista()} en su lista.`))}<\/p>
+  <p class="nota">Se revisa cada hora. Si usa más de un equipo, vale la lista del último que la cambió.<\/p><p>${bt('quitarllave', '', 'Quitar la llave de este equipo')}<\/p>`;
+}
+function abrirAvisos() {
+  if (location.hash !== '#avisos') return;
+  pestania = 'objetivos'; cajon.hidden = false; detener(); pintar();
+}
+addEventListener('hashchange', abrirAvisos);
 
 /* ---------- marcar y ver ---------- */
 function seguir(mmsi, n, f) {
@@ -3836,10 +3881,9 @@ function resultados() {
 function vistaObjetivos() {
   const barcos = Object.entries(S.objetivos);
   const zonas = Object.values(S.zonas);
-  return `<h4>Incidentes, alertas y cruces<\/h4>${zonas.length ? `<ul>${zonas.map(z => `<li><p><b>${esc(z.titulo)}<\/b><small>${esc(z.tipo || 'Zona')} · a ${z.radio} millas<\/small>${(z.historia || []).slice(0, 4).map(h => `<small>${fechaHora(h.t)} · ${esc(h.texto)}<\/small>`).join('')}<\/p><p>${bt('verzona', z.id, 'Ver')}${bt('radio', z.id, `Radio: ${z.radio} millas`)}${bt('quitarzona', z.id, 'Quitar')}<\/p><\/li>`).join('')}<\/ul>` : '<p class="nota">Ninguno. Abra la ficha de un incidente, una alerta o un cruce y elija Seguir esta zona.<\/p>'}
-  ${barcos.length || zonas.length ? `<p>${bt('lista', '', 'Bajar mi lista para los avisos por correo o Telegram')}<\/p>` : ''}
+  return `${vistaCorreo()}<h4>Incidentes, alertas y cruces<\/h4>${zonas.length ? `<ul>${zonas.map(z => `<li><p><b>${esc(z.titulo)}<\/b><small>${esc(z.tipo || 'Zona')} · a ${z.radio} millas<\/small>${(z.historia || []).slice(0, 4).map(h => `<small>${fechaHora(h.t)} · ${esc(h.texto)}<\/small>`).join('')}<\/p><p>${bt('verzona', z.id, 'Ver')}${bt('radio', z.id, `Radio: ${z.radio} millas`)}${bt('quitarzona', z.id, 'Quitar')}<\/p><\/li>`).join('')}<\/ul>` : '<p class="nota">Ninguno. Abra la ficha de un incidente, una alerta o un cruce y elija Seguir este lugar y sus cambios.<\/p>'}
   <h4>Embarcaciones<\/h4>${barcos.length ? `<ul>${barcos.map(([id, o]) => { const u = o.ultimo;
-      return `<li><p><b>${esc(o.n)}<\/b><small>${esc(o.f ? bandera(o.f) : 'bandera sin dato')} · ${u ? `señal ${hace(u.t)}${u.z ? ` · aguas de ${esc(paisDe(u.z))}` : ''}${u.sog != null ? ` · ${String(u.sog).replace('.', ',')} nudos` : ''}` : 'sin señal todavía'}<\/small><\/p><p>${bt('ver', id, 'Ver')}${bt('seguir', id, 'Quitar', ` data-n="${esc(o.n)}"`)}<\/p><\/li>`; }).join('')}<\/ul>` : '<p class="nota">Ninguna. Toque un barco en el mapa, o búsquelo, y elija Seguir.<\/p>'}
+      return `<li><p><b>${esc(o.n)}<\/b><small>${esc(o.f ? bandera(o.f) : 'bandera sin dato')} · ${u ? `señal ${hace(u.t)}${u.z ? ` · aguas de ${esc(paisDe(u.z))}` : ''}${u.sog != null ? ` · ${String(u.sog).replace('.', ',')} nudos` : ''}` : 'sin señal todavía'}<\/small><\/p><p>${bt('ver', id, 'Ver')}${bt('seguir', id, 'Quitar', ` data-n="${esc(o.n)}"`)}<\/p><\/li>`; }).join('')}<\/ul>` : '<p class="nota">Ninguna. Toque un barco en el mapa y elija Marcar como objetivo, o búsquelo y elija Seguir.<\/p>'}
   ${barcos.length > 10 ? '<p class="nota">Llegan al instante las 10 primeras; el resto, con la lectura periódica.<\/p>' : ''}
   <h4>Actores<\/h4>${S.actores.length ? `<ul>${S.actores.map((a, i) => `<li><p><b>${esc(nombreActor(a))}<\/b><small>${miles(delActor(a).length)} emitiendo ahora<\/small><\/p><p>${bt('veractor', i, 'Ver en el mapa')}${bt('quitaractor', i, 'Quitar')}<\/p><\/li>`).join('')}<\/ul>` : '<p class="nota">Ninguno. Un actor es una bandera o un grupo de barcos con el mismo nombre.<\/p>'}
   <p class="alta"><select data-actor="tipo" aria-label="Tipo de actor"><option value="bandera">Bandera<\/option><option value="nombre">Nombre que contiene<\/option><option value="ofac">Sancionados (OFAC)<\/option><\/select>
@@ -3897,7 +3941,18 @@ cajon.addEventListener('click', e => {
   if (a === 'verzona') return mostrarZona(S.zonas[d]);
   if (a === 'quitarzona') { delete S.zonas[d]; guardar(); return repintar(); }
   if (a === 'radio') { const z = S.zonas[d]; z.radio = z.radio === 10 ? 25 : z.radio === 25 ? 50 : 10; z.vistos = {}; z.base = []; revisarZonas(); guardar(); return repintar(); }
-  if (a === 'lista') return bajarLista();
+  if (a === 'llave') {
+    const v = cajon.querySelector('[data-llave]').value.trim();
+    if (v) try { localStorage.setItem(K_LLAVE, v); } catch (e) { /* bloqueado */ }
+    return repintar();
+  }
+  if (a === 'quitarllave') { try { localStorage.removeItem(K_LLAVE); } catch (e) { /* bloqueado */ } S.activos = false; S.enviada = ''; dicho = ''; escribir(); return repintar(); }
+  if (a === 'activar') {
+    const v = cajon.querySelector('[data-correo]').value.trim();
+    if (!CORREO.test(v)) { dicho = 'Escriba un correo válido, uno solo.'; return repintar(); }
+    S.correo = v; dicho = 'Guardando…'; repintar(); return mandar(true);
+  }
+  if (a === 'desactivar') { dicho = 'Guardando…'; repintar(); return mandar(false); }
   if (a === 'quitaractor') { if (resaltado === S.actores[+d]) resaltado = null; S.actores.splice(+d, 1); guardar(); return repintar(); }
   if (a === 'veractor') { resaltado = S.actores[+d]; if (movil()) cerrar(); filtroT = null; vistaT = 0; irA('trafico'); return; }
   if (a === 'notificar') return Notification.requestPermission().then(repintar);
@@ -4010,7 +4065,7 @@ pintarChispas = () => {
 };
 
 insignia();
-const esperar = () => actual >= 0 && M ? (suscribir(), abrirEnlace(), setInterval(revisar, 15000), setTimeout(buscarAusentes, 20000), setInterval(buscarAusentes, 90000)) : setTimeout(esperar, 300);
+const esperar = () => actual >= 0 && M ? (suscribir(), abrirEnlace(), abrirAvisos(), setInterval(revisar, 15000), setTimeout(buscarAusentes, 20000), setInterval(buscarAusentes, 90000)) : setTimeout(esperar, 300);
 if (!filmar) esperar();
 })();
 
