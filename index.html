@@ -195,6 +195,7 @@ canvas{touch-action:none}
 @media (min-width:820px) and (max-width:1100px){#guion button{padding:8px 5px;font-size:10px}}
 #zoom{position:absolute;right:14px;top:36%;z-index:2;display:flex;flex-direction:column;gap:6px}
 #zoom[hidden]{display:none}
+@media (max-width:819px){#zoom{top:130px;right:10px}#zoom button{width:34px;height:34px}}
 #zoom button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(198,198,197,.4);background:rgba(0,18,30,.8);color:#fff;font:600 18px Inter,sans-serif;cursor:pointer}
 #lectura{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;z-index:2;margin:0;padding:4px 12px;border-radius:99px;background:rgba(0,18,30,.8);font:600 11.5px Inter,sans-serif;color:#fff;white-space:nowrap;pointer-events:none}
 #ficha.barco .sinimg{height:0;overflow:hidden;padding:0;min-height:0}#ficha.barco h3{padding-right:44px}
@@ -230,7 +231,7 @@ select[data-milla]{font:600 13px Inter,sans-serif;color:#fff;background:rgba(0,1
 @media (min-width:820px){#panel.e-vigilancia .detalle{max-height:calc(100vh - 520px);min-height:160px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(186,102,236,.6) transparent}}
 @media (min-width:820px) and (max-height:860px){.e-vigilancia .nota{font-size:10.5px;margin:0}.e-vigilancia .cifra{margin:0}}
 @media (min-width:820px){#panel.alto{max-height:calc(100vh - 210px);overflow-y:auto;pointer-events:auto;scrollbar-width:thin}}
-@media (max-width:819px){.e-vigilancia .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.e-vigilancia .chips>*{flex:0 0 auto}.e-vigilancia .barras.paises{display:none}.e-vigilancia .detalle{max-height:30vh;overflow-y:auto}.e-vigilancia .detalle dl{grid-template-columns:110px 1fr}}
+@media (max-width:819px){.e-vigilancia .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.e-vigilancia .chips>*{flex:0 0 auto}.e-vigilancia .barras.paises{columns:3;column-gap:10px;font-size:10.5px;margin:4px 0}.e-vigilancia .barras.paises[hidden]{display:none}.e-vigilancia .barras.paises li,.e-vigilancia .barras.paises li:nth-child(n+4){display:grid;grid-template-columns:44px 1fr 24px;gap:4px;line-height:1.55}.e-vigilancia .barras.paises .mini{width:13px;height:auto;margin-right:2px}.e-vigilancia .detalle{max-height:30vh;overflow-y:auto}.e-vigilancia .detalle dl{grid-template-columns:110px 1fr}}
 @media (min-width:820px) and (max-height:860px){.fuentes{display:none}#creditos{display:inline-flex;pointer-events:auto}.e-puertos .fuente{display:none}}
 @media (min-width:820px){body:has(#panel.e-entrar) .fuentes{display:none}body:has(#panel.e-entrar) #creditos{display:inline-flex;pointer-events:auto}}
 @media (min-width:820px){.e-extra .nota.flota{display:block;font-size:10.5px}}
@@ -2050,7 +2051,7 @@ ESCENAS.splice(ESCENAS.findIndex(e => e.k === 'milla') + 1, 0, {k: 'vigilancia',
   forma, texto,
   rotulos: () => {
     const puestos = [];
-    orden().filter(([, v]) => v.n).forEach(([c, v]) => { const p = centro(c); if (p && (c === pais || puestos.length < 7) && puestos.every(q => Math.hypot(q[1] - p[0], q[2] - p[1]) > 55)) puestos.push([`${c} ${escrito(v)}`, p[0], p[1], 185]); });
+    orden().filter(([, v]) => v.n).forEach(([c, v]) => { const p = centro(c); if (p && (c === pais || puestos.length < (movil() ? 5 : 7)) && puestos.every(q => Math.hypot(q[1] - p[0], q[2] - p[1]) > (movil() ? 105 : 55))) puestos.push([`${c} ${escrito(v)}`, p[0], p[1], 185]); });
     return puestos;
   }});
 const enlazarBase = enlazar;
@@ -2213,7 +2214,7 @@ E.rotulos = () => {
 };
 E.cam = () => {
   if (paisM === 'ARG') { const c = base.cam(); return movil() ? {...c, oy: .46, zonaH: .4, alto: 150} : c; }   // el selector sube el panel en el teléfono
-  if (!paisM) return juego({cx: -5, cy: -12, ancho: 900, alto: 930, pitch: .66, ox: .24, horizonte: .11, zonaW: .64, zonaH: .86, vaiven: .1}, {cy: -25, oy: .22, ancho: 830, pitch: .45, zonaW: 1, zonaH: .5})();
+  if (!paisM) return juego({cx: -5, cy: -12, ancho: 900, alto: 930, pitch: .66, ox: .24, horizonte: .11, zonaW: .64, zonaH: .86, vaiven: .1}, {cy: -25, oy: .16, ancho: 830, pitch: .45, zonaW: 1, zonaH: .32})();
   const [x0, y0, x1, y1] = cajaDe(paisM), [cx, cy] = W((x0 + x1) / 2, (y0 + y1) / 2), ancho = Math.max(x1 - x0, 40) * 1.2, alto = Math.max(y1 - y0, 40) * 1.2;
   return juego({cx, cy, cz: 4, ancho, alto, pitch: .75, yaw: -.12, ox: .25, horizonte: .1, unidad: Math.max(ancho, alto) * .0013, lunaA: .4, zonaW: .64, zonaH: .86, vaiven: .12}, {oy: .24, ancho, alto, pitch: .65, zonaW: 1, zonaH: .46})();
 };
