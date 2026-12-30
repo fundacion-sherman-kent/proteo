@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com;script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://gibs.earthdata.nasa.gov; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com;script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://gibs.earthdata.nasa.gov; font-src data:; base-uri 'none'; form-action https://fundacionkent.org">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00121E">
@@ -3815,13 +3815,48 @@ function sincronizar() {
   pendiente = setTimeout(() => mandar(true), 3000);
 }
 function vistaCorreo() {
-  if (!llave()) return location.hash !== '#avisos' ? '' : `<h4>Avisos por correo<\/h4><p class="nota">Pegue la llave de su lista privada. Se hace una sola vez y queda en este equipo.<\/p>
+  if (!llave()) return location.hash !== '#avisos' ? (AVISOS_PUBLICOS ? vistaPublica() : '') : `<h4>Avisos por correo<\/h4><p class="nota">Pegue la llave de su lista privada. Se hace una sola vez y queda en este equipo.<\/p>
   <input type="password" data-llave placeholder="Llave" autocomplete="off" aria-label="Llave de la lista"><p>${bt('llave', '', 'Guardar la llave')}<\/p>`;
   return `<h4>Avisos por correo<\/h4><p class="nota">Marque barcos o siga lugares, escriba su correo y active.<\/p>
   <input type="email" data-correo value="${esc(S.correo || '')}" placeholder="Su correo" aria-label="Su correo">
   <p>${bt('activar', '', S.activos ? 'Cambiar el correo' : 'Activar avisos')}${S.activos ? bt('desactivar', '', 'Desactivar') : ''}<\/p>
   <p class="nota" role="status">${esc(dicho || (S.activos ? `Activos: ${enLista()}, a ${S.correo}. Lo que marque o quite se actualiza solo.` : `Sin activar. Tiene ${enLista()} en su lista.`))}<\/p>
-  <p class="nota">Se revisa cada hora. Si usa más de un equipo, vale la lista del último que la cambió.<\/p><p>${bt('quitarllave', '', 'Quitar la llave de este equipo')}<\/p>`;
+  <p class="nota">Se revisa cada hora. Si usa más de un equipo, vale la lista del último que la cambió. Al activar, ${AVISO_BOLETIN}<\/p><p>${bt('quitarllave', '', 'Quitar la llave de este equipo')}<\/p>`;
+}
+/* ---------- el boletín ----------
+   Cualquier visitante puede dejar su correo: va por el mismo formulario de alta que usa fundacionkent.org, a la vista y
+   con su aviso. Se abre en otra pestaña porque el sitio confirma el alta ahí. */
+const BOLETIN = 'https://fundacionkent.org/wp-admin/admin-ajax.php?action=tnp&na=s';
+const AVISO_BOLETIN = 'su correo queda en la lista del boletín de la Fundación. Puede darse de baja desde cualquier envío. <a href="https://fundacionkent.org/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad<\/a>.';
+const vistaBoletin = () => `<h4>Boletín de la Fundación<\/h4><form method="post" action="${esc(BOLETIN)}" target="_blank" rel="noopener">
+  <input type="hidden" name="nlang" value=""><input type="email" name="ne" required placeholder="Su correo" aria-label="Su correo para el boletín">
+  <p><button type="submit" class="chip">Recibir el boletín<\/button><\/p><\/form><p class="nota">Al enviar, ${AVISO_BOLETIN}<\/p>`;
+/* ---------- avisos por correo para cualquier visitante ----------
+   Gratis, sin clave: solo el correo. Lo que sigue viaja con el pedido; el sitio lo activa en el acto, manda la bienvenida y
+   desde ahí avisa (seguimiento/sitio/). Encender solo cuando el sitio tenga instalada esa pieza. */
+const AVISOS_PUBLICOS = true;
+const ALTA = 'https://fundacionkent.org/wp-admin/admin-ajax.php?action=fusk_proteo_alta';
+const listaPublica = () => JSON.stringify({
+  barcos: Object.entries(S.objetivos).sort((a, b) => (b[1].desde || 0) - (a[1].desde || 0)).slice(0, 5).map(([mmsi, o]) => ({mmsi: +mmsi, nombre: o.n})),
+  zonas: Object.values(S.zonas).slice(-3).map(z => ({titulo: z.titulo, lat: z.lat, lon: z.lon, millas: z.radio}))});
+function vistaPublica() {
+  if (!AVISOS_PUBLICOS) return vistaBoletin();
+  const b = Object.keys(S.objetivos).length, z = Object.keys(S.zonas).length;
+  if (!b && !z) return `<h4>Avisos por correo<\/h4><p class="nota">Gratis y sin clave. Primero siga un barco o un lugar.<\/p>${vistaBoletin()}`;
+  return `<h4>Avisos por correo<\/h4><p class="nota">Gratis para cualquier persona, sin clave ni membresía. Solo pedimos su correo.<\/p>
+  <form method="post" action="${esc(ALTA)}" target="_blank" rel="noopener"><input type="hidden" name="lista" value="${esc(listaPublica())}">
+  <input name="sitio" hidden tabindex="-1" autocomplete="off" aria-hidden="true"><input type="email" name="correo" required placeholder="Su correo" aria-label="Su correo para los avisos">
+  <p><button type="submit" class="chip">Recibir avisos<\/button><\/p><\/form>
+  <p class="nota">Le avisamos de ${b > 5 || z > 3 ? 'los últimos 5 barcos y 3 lugares que marcó' : enLista()}. Queda activo en el acto y le llega un correo de bienvenida. Guardamos su correo y lo que usted sigue, solo para avisarle. Si después sigue otras cosas, deje su correo otra vez. Al enviar, ${AVISO_BOLETIN}<\/p>`;
+}
+/* el correo de los avisos también queda en el boletín; una sola vez por dirección */
+function altaBoletin(correo) {
+  if (S.boletin === correo) return;
+  S.boletin = correo;
+  const f = document.createElement('form');
+  Object.assign(f, {method: 'post', action: BOLETIN, target: '_blank', rel: 'noopener', hidden: true});
+  for (const [name, value] of [['nlang', ''], ['ne', correo]]) f.append(Object.assign(document.createElement('input'), {type: 'hidden', name, value}));
+  document.body.append(f); f.submit(); f.remove();
 }
 function abrirAvisos() {
   if (location.hash !== '#avisos') return;
@@ -3888,13 +3923,13 @@ function vistaObjetivos() {
   <h4>Actores<\/h4>${S.actores.length ? `<ul>${S.actores.map((a, i) => `<li><p><b>${esc(nombreActor(a))}<\/b><small>${miles(delActor(a).length)} emitiendo ahora<\/small><\/p><p>${bt('veractor', i, 'Ver en el mapa')}${bt('quitaractor', i, 'Quitar')}<\/p><\/li>`).join('')}<\/ul>` : '<p class="nota">Ninguno. Un actor es una bandera o un grupo de barcos con el mismo nombre.<\/p>'}
   <p class="alta"><select data-actor="tipo" aria-label="Tipo de actor"><option value="bandera">Bandera<\/option><option value="nombre">Nombre que contiene<\/option><option value="ofac">Sancionados (OFAC)<\/option><\/select>
   <select data-actor="bandera" aria-label="Bandera">${BANDERAS_().map(f => `<option value="${f}"${f === 'CN' ? ' selected' : ''}>${esc(bandera(f))}<\/option>`).join('')}<\/select>
-  <input data-actor="nombre" type="text" maxlength="30" placeholder="Por ejemplo, LU QING" aria-label="Parte del nombre" hidden>${bt('altaactor', '', 'Sumar actor')}<\/p>`;
+  <input data-actor="nombre" type="text" maxlength="30" placeholder="Por ejemplo, LU QING" aria-label="Parte del nombre" hidden>${bt('altaactor', '', 'Sumar actor')}<\/p>${llave() || AVISOS_PUBLICOS ? '' : vistaBoletin()}`;
 }
 function vistaAvisos() {
   sinLeer = 0; insignia();
   const pide = window.Notification && Notification.permission === 'default';
   return `<p class="nota">Los avisos funcionan mientras esta página está abierta, en una pestaña a la vista o de fondo.<\/p>${pide ? `<p>${bt('notificar', '', 'Avisarme con una notificación del equipo')}<\/p>` : ''}
-  ${S.avisos.length ? `<ul>${S.avisos.map(a => `<li><p>${esc(a.texto)}<small>${fechaHora(a.t)}<\/small><\/p>${a.mmsi ? `<p>${bt('ver', a.mmsi, 'Ver')}<\/p>` : a.zona && S.zonas[a.zona] ? `<p>${bt('verzona', a.zona, 'Ver')}<\/p>` : ''}<\/li>`).join('')}<\/ul><p>${bt('borraravisos', '', 'Borrar los avisos')}<\/p>` : '<p class="nota">Todavía no hay avisos. Aparecen cuando un barco seguido cambia de aguas, deja de recibirse o queda junto a otro, cuando algo cambia cerca de una zona seguida y cuando un actor suma un barco.<\/p>'}`;
+  ${S.avisos.length ? `<ul>${S.avisos.map(a => `<li><p>${esc(a.texto)}<small>${fechaHora(a.t)}<\/small><\/p>${a.mmsi ? `<p>${bt('ver', a.mmsi, 'Ver')}<\/p>` : a.zona && S.zonas[a.zona] ? `<p>${bt('verzona', a.zona, 'Ver')}<\/p>` : ''}<\/li>`).join('')}<\/ul><p>${bt('borraravisos', '', 'Borrar los avisos')}<\/p>` : '<p class="nota">Todavía no hay avisos. Aparecen cuando un barco seguido cambia de aguas, deja de recibirse o queda junto a otro, cuando algo cambia cerca de una zona seguida y cuando un actor suma un barco.<\/p>'}${llave() ? '' : vistaPublica()}`;
 }
 function vistaDatos() {
   return `<h4>Citar<\/h4><p>${bt('enlace', '', 'Copiar el enlace a esta vista')}<\/p><p>${bt('cita', '', 'Copiar la cita')}<\/p><p class="nota" data-hecho><\/p>
@@ -3950,7 +3985,7 @@ cajon.addEventListener('click', e => {
   if (a === 'activar') {
     const v = cajon.querySelector('[data-correo]').value.trim();
     if (!CORREO.test(v)) { dicho = 'Escriba un correo válido, uno solo.'; return repintar(); }
-    S.correo = v; dicho = 'Guardando…'; repintar(); return mandar(true);
+    S.correo = v; altaBoletin(v); dicho = 'Guardando…'; repintar(); return mandar(true);
   }
   if (a === 'desactivar') { dicho = 'Guardando…'; repintar(); return mandar(false); }
   if (a === 'quitaractor') { if (resaltado === S.actores[+d]) resaltado = null; S.actores.splice(+d, 1); guardar(); return repintar(); }
