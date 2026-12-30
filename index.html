@@ -2746,6 +2746,7 @@ const PASOS = {chokepoint2: ['el Canal de Panamá', -79.7, 9.1, 'PAN'], chokepoi
 let pasos = null;
 try { const g = JSON.parse(localStorage.getItem('proteo-pasos')); if (Date.now() - g.pedido < 12 * 36e5) pasos = g; } catch {}
 const diaMenos = (iso, n) => new Date(Date.parse(iso) - n * 864e5).toISOString().slice(0, 10);
+const pasosVigentes = () => !!pasos && Date.now() - Date.parse(pasos.hasta) < 21 * 864e5;     // PortWatch avisó que se corta a comienzos de 2027
 let pidiendo = false;
 async function pedirPasos(intento = 0) {
   if (pasos || (pidiendo && !intento)) return;     // un solo pedido a la vez
@@ -2771,10 +2772,34 @@ async function pedirPasos(intento = 0) {
   } catch { if (intento < 2) setTimeout(() => pedirPasos(intento + 1), 65000 * (intento + 1)); }
 }
 
+/* ---------- Global Fishing Watch: lo deja la tarea diaria gfw/gfw.py en la rama "vivo-gfw". Mientras no esté encendida no hay archivo y no se muestra nada ---------- */
+let gfw = null, gfwPedido = false;
+async function pedirGFW() {
+  if (gfwPedido) return;
+  gfwPedido = true;
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/fundacion-sherman-kent/proteo/vivo-gfw/gfw.json', {credentials: 'omit'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (Date.now() / 1000 - j.hora > 4 * 86400) return;          // una foto vieja no se muestra
+    gfw = j;
+    if (enPantallaCruces() && ficha.hidden) rehacer(900);
+  } catch {}
+}
+const BANDERAS3 = {CHN: 'China', HKG: 'Hong Kong', MAC: 'Macao', TWN: 'Taiwán', RUS: 'Rusia', IRN: 'Irán', KOR: 'Corea del Sur', JPN: 'Japón', ESP: 'España', PRT: 'Portugal', PAN: 'Panamá', LBR: 'Liberia', MHL: 'Islas Marshall', VUT: 'Vanuatu', NOR: 'Noruega'};
+const vigilada = v => ['CHN', 'HKG', 'MAC', 'RUS', 'IRN'].includes(v[1]);
+const sancionadoG = v => !!v[2] && sancionado({mmsi: v[2]});
+const nombreG = v => `${v[0] || 'Sin nombre'} (${v[1] ? BANDERAS3[v[1]] || D.nombres[v[1]] || v[1] : 'bandera sin dato'}, ${{carrier: 'frigorífico de carga', fishing: 'pesquero', bunker: 'abastecedor', support: 'apoyo'}[String(v[3]).toLowerCase()] || 'tipo sin dato'})`;
+const dia = f => `${f.slice(8, 10)}/${f.slice(5, 7)}`;
+const SOBERANAS = D.zonas.filter(z => z.t === 'zee' || z.t === 'ocupada').map(z => [z.iso, new Path2D(z.d)]);
+const aguasDe = (lon, lat) => { const [x, y] = WL(lon, lat); return SOBERANAS.find(([, s]) => lienzo.isPointInPath(s, x + 470, 470 - y))?.[0] || null; };
+const ahoraEnSenal = vs => BARCOS.filter(b => vs.some(v => v[2] && String(b.mmsi) === v[2]));
+
 /* ---------- las reglas ---------- */
 const REGLAS = {
   sancion: ['S', 'Sancionado con señal'], cable: ['C', 'Detenido sobre un cable'], encuentro: ['E', 'Encuentro en el mar'],
-  detenido: ['D', 'Extrahemisférico detenido'], pesca: ['P', 'Pesquero de fuera de América'], aviso: ['A', 'Dentro de un área con aviso'], mancha: ['M', 'Manchas que se repiten'], paso: ['T', 'Paso con tránsito inusual']};
+  detenido: ['D', 'Extrahemisférico detenido'], pesca: ['P', 'Pesquero de fuera de América'], aviso: ['A', 'Dentro de un área con aviso'], mancha: ['M', 'Manchas que se repiten'], paso: ['T', 'Paso con tránsito inusual'],
+  registro: ['G', 'Encuentro registrado'], merodeo: ['O', 'Merodeo en mar abierto'], radar: ['R', 'Barcos sin señal en radar']};
 const NIVEL = {alta: [0, '#FB6500', C.naranja], media: [1, '#BA66EC', C.claro], baja: [2, '#9AAAB5', C.hielo]};
 const HOY = new Date().toISOString().slice(0, 10);
 const AVISOS = D.avisos.filas.filter(a => !a.vence || a.vence >= HOY);
@@ -2868,7 +2893,7 @@ function calcular() {
       'Revisar las imágenes en Cerulean y si hay un yacimiento, ducto o fondeadero.', [], `${a.lon.toFixed(1)},${a.lat.toFixed(1)}`));
   });
   /* un paso se marca solo si la semana sale del rango de las 12 previas y también difiere del mismo tramo del año anterior (para no marcar feriados) */
-  Object.entries(pasos?.filas || {}).forEach(([k, v]) => {
+  Object.entries(pasosVigentes() ? pasos.filas : {}).forEach(([k, v]) => {
     const [nombre, lon, lat, p] = PASOS[k], d = v.ahora / v.media - 1, a = v.antes ? v.ahora / v.antes - 1 : 0;
     if (!(v.media >= 20 && (v.ahora < v.min || v.ahora > v.max) && Math.abs(d) >= .15 && Math.abs(a) >= .15 && Math.sign(a) === Math.sign(d))) return;
     r.push(cruce('paso', 'media', lon, lat, p, `${nombre[0].toUpperCase()}${nombre.slice(1)}: ${Math.round(Math.abs(d) * 100)} % ${d < 0 ? 'menos' : 'más'} barcos que lo habitual`,
@@ -2876,11 +2901,39 @@ function calcular() {
       'Cambio de rutas, restricción de calado, mal tiempo o un incidente en el paso.', 'No dice la causa. Es una estimación hecha sobre señal AIS, con varios días de atraso.',
       'Buscar avisos de la autoridad del paso y noticias de esos días.', [], k));
   });
+  /* hechos pasados que registró Global Fishing Watch, con varios días de atraso */
+  (gfw?.encuentros || []).forEach(([lat, lon, inicio, horas, a, b]) => {
+    const san = sancionadoG(a) || sancionadoG(b);
+    r.push(cruce('registro', san ? 'alta' : vigilada(a) || vigilada(b) ? 'media' : 'baja', lon, lat, aguasDe(lon, lat), `${a[0] || 'Sin nombre'} y ${b[0] || 'Sin nombre'}: encuentro en el mar el ${dia(inicio)}`,
+      [`Juntos ${horas} horas, según Global Fishing Watch`, nombreG(a), nombreG(b), ...(san ? ['Uno figura en una lista de sanciones (coincide solo por número MMSI)'] : [])],
+      'Trasbordo de captura, combustible o carga.', 'No prueba que haya habido trasbordo ni que fuera ilegal. Es un hecho pasado.',
+      'Ver si el trasbordo estaba autorizado y a qué puerto fue cada uno después.', ahoraEnSenal([a, b]), `${a[2]}-${b[2]}-${inicio}`));
+  });
+  (gfw?.merodeo || []).forEach(([lat, lon, inicio, horas, v]) => {
+    const san = sancionadoG(v);
+    r.push(cruce('merodeo', san ? 'alta' : vigilada(v) ? 'media' : 'baja', lon, lat, aguasDe(lon, lat), `${v[0] || 'Sin nombre'}: ${horas} horas dando vueltas en mar abierto desde el ${dia(inicio)}`,
+      [`Registrado por Global Fishing Watch, a más de 50 km de la costa`, nombreG(v), ...(san ? ['Figura en una lista de sanciones (coincide solo por número MMSI)'] : [])],
+      'Espera de otro barco para un trasbordo, o trabajo en el lugar.', 'No prueba que se haya encontrado con nadie. Puede ser mal tiempo, avería o espera de órdenes.',
+      'Ver qué barcos pasaron cerca esos días y adónde fue después.', ahoraEnSenal([v]), `${v[2]}-${inicio}`));
+  });
+  /* detecciones de radar sin señal, juntas a menos de 10 millas y en mar abierto */
+  const eco = gfw?.radar || [], junto = rejilla(eco.map((c, i) => [c[1], c[0], i]), .2), usadas = new Set();
+  eco.forEach(([lat, lon], i) => {
+    if (usadas.has(i) || !marAbierto({lon, lat})) return;
+    const g = junto(lon, lat, 10).map(p => p[2]).filter(j => !usadas.has(j)), n = g.reduce((s, j) => s + eco[j][2], 0);
+    if (n < 5) return;
+    g.forEach(j => usadas.add(j));
+    const ultima = g.map(j => eco[j][3]).sort().pop(), iso = aguasDe(lon, lat);
+    r.push(cruce('radar', n >= 10 ? 'media' : 'baja', lon, lat, iso, `${n} detecciones de radar sin señal, ${paisN(iso)}`,
+      [`${n} detecciones a menos de 10 millas entre el ${dia(gfw.desde)} y el ${dia(ultima)} que no coinciden con ninguna señal AIS`, 'Fuente: Global Fishing Watch sobre imágenes radar Sentinel-1'],
+      'Barcos sin señal: apagada, sin obligación de llevarla o no recibida.', 'No prueba que hayan apagado la señal. Puede ser una estructura fija, una nave chica o ruido de la imagen.',
+      'Mirar la imagen en el mapa de Global Fishing Watch y comparar con flotas y plataformas conocidas.', [], `${lon.toFixed(1)},${lat.toFixed(1)}`));
+  });
   return r.sort((a, b) => NIVEL[a.nivel][0] - NIVEL[b.nivel][0]);
 }
 let guardado = [], marca = '';
 function cruces() {
-  const k = `${BARCOS.length}|${BARCOS[0]?.senal}|${manchas().filas.length}|${pasos?.pedido || 0}`;
+  const k = `${BARCOS.length}|${BARCOS[0]?.senal}|${manchas().filas.length}|${pasos?.pedido || 0}|${gfw?.hora || 0}`;
   if (k !== marca) { marca = k; guardado = calcular(); }
   return guardado;
 }
@@ -2954,12 +3007,12 @@ function texto() {
   const porRegla = cuenta(todos.filter(c => !pais || c.pais === pais), c => c.r), porPais = Object.entries(cuenta(todos.filter(c => !regla || c.r === regla), c => c.pais)).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const enVivo = BARCOS.some(b => edad(b) < 30), sinManchas = manchas().estado !== 'listo';
   return `<p class="kicker">Lo que Proteo deduce cruzando datos<\/p>${titulo('Cruces <em>y lecturas<\/em>')}
-  <p class="cifra"><b data-c="${v.length}">0<\/b><small>${conBajas ? 'cruces' : 'cruces de prioridad alta o media'} ahora<\/small><\/p>
+  <p class="cifra"><b data-c="${v.length}">0<\/b><small>${conBajas ? 'cruces' : 'cruces de prioridad alta o media'}${gfw ? '' : ' ahora'}<\/small><\/p>
   <div class="chips">${Object.entries(REGLAS).filter(([k]) => porRegla[k]).map(([k, [, n]]) => chip('cruregla', k, `${n} <em>${miles(porRegla[k])}<\/em>`, regla === k)).join('')}<\/div>
   <div class="chips">${porPais.map(([p, n]) => chip('crupais', p, `${esc(D.nombres[p])} <em>${miles(n)}<\/em>`, pais === p)).join('')}<\/div>
   <div class="chips">${chip('crubajas', '1', 'Sumar los de prioridad baja', conBajas)}${v.length ? ['csv', 'geojson', 'kml'].map(t => chip('crubajar', t, `Bajar ${t.toUpperCase()}`, false)).join('') : ''}<\/div>
   ${pais && lectura(pais) ? `<p class="nota lectura"><b>Lectura automática.<\/b> ${esc(lectura(pais))}<\/p>` : `<p class="nota">Toque una marca, o un país para leer su resumen.<\/p>`}
-  <p class="fuente">${enVivo ? '' : 'Sin señal en vivo en este momento: faltan los cruces que la necesitan. '}${sinManchas ? 'Las manchas todavía no llegaron. ' : ''}Reglas fijas sobre señal AIS, listas de sanciones (OFAC y OpenSanctions, CC BY-NC 4.0), pasos del FMI (PortWatch), cables, avisos, manchas, puertos y bases. Un cruce es un indicio para comprobar, no una acusación. Sin señal no hay cruce.<\/p>`;
+  <p class="fuente">${enVivo ? '' : 'Sin señal en vivo en este momento: faltan los cruces que la necesitan. '}${sinManchas ? 'Las manchas todavía no llegaron. ' : ''}${pasos && !pasosVigentes() ? `El dato de pasos no se actualiza desde el ${dia(pasos.hasta)}: no se evalúan. ` : ''}${gfw ? `Encuentros, merodeo y radar hasta el ${dia(gfw.hasta)}${gfw.faltan?.length ? ', con partes sin traer' : ''}: <a href="https://globalfishingwatch.org" target="_blank" rel="noopener">Powered by Global Fishing Watch<\/a>. ` : ''}Reglas fijas sobre señal AIS, listas de sanciones (OFAC y OpenSanctions, CC BY-NC 4.0), pasos del FMI (PortWatch), cables, avisos, manchas, puertos y bases. Un cruce es un indicio para comprobar, no una acusación. Sin señal no hay cruce.<\/p>`;
 }
 function fichaCruce(c, juntos) {
   const n = notas()[c.id], otros = juntos.filter(o => o !== c);
@@ -2980,10 +3033,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>@media (min-width:820px){#
 .e-cruces .cifra,.e-alertas .cifra{margin:0 0 8px}.e-cruces .cifra b,.e-alertas .cifra b{font-size:46px}.e-cruces .chips,.e-alertas .chips{gap:4px;margin-bottom:7px}.e-cruces .chip,.e-alertas .chip{font-size:11px;padding:4px 9px}
 .e-cruces .nota,.e-alertas .nota,.e-cruces .fuente,.e-alertas .fuente{font-size:11.5px;line-height:1.45;margin-top:4px;max-width:52ch}.e-cruces .lectura{font-size:13px}}<\/style>`);
 
+/* la mesa del analista los usa para avisar qué cambia cerca de lo que se sigue */
+window.proteoCruces = cruces;
+
 /* ---------- la pantalla ---------- */
 const enPantallaCruces = () => actual >= 0 && ESCENAS[actual].k === 'cruces';
 ESCENAS.splice(ESCENAS.findIndex(e => e.k === 'alertas'), 0, {k: 'cruces', nombre: 'Cruces', dur: 14000,
-  cam: camara, forma: () => { window.pedirManchas?.(); pedirPasos(); return formaC(); }, texto, rotulos: () => [],
+  cam: camara, forma: () => { window.pedirManchas?.(); pedirPasos(); pedirGFW(); return formaC(); }, texto, rotulos: () => [],
   marcas: () => visibles().map(c => [c.x, c.y, REGLAS[c.r][1]])});
 /* se vuelve a cruzar cuando cambia la señal, sin cerrar lo que se está leyendo */
 let vista = '';
@@ -3575,7 +3631,7 @@ return {
    Los avisos dicen lo que cambió en la señal; no dicen por qué. */
 (() => {
 const CLAVE = 'proteo-analista', MIN = 60000;
-const S = {objetivos: {}, actores: [], avisos: []};
+const S = {objetivos: {}, actores: [], avisos: [], zonas: {}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch (e) { /* sin guardado previo */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
 const libre = f => /^station(:|$)|kystverket|digitraffic/i.test(f || '');          // AISHub no permite pasar sus posiciones
@@ -3592,8 +3648,8 @@ const enVivo = () => /en vivo/.test(R.hora);
 
 /* ---------- avisos ---------- */
 let sinLeer = 0;
-function avisar(texto, mmsi) {
-  S.avisos.unshift({t: Date.now(), texto, mmsi});
+function avisar(texto, mmsi, zona) {
+  S.avisos.unshift({t: Date.now(), texto, mmsi, zona});
   S.avisos.length = Math.min(S.avisos.length, 200);
   sinLeer++;
   if (window.Notification && Notification.permission === 'granted') try { new Notification('Proteo', {body: texto}); } catch (e) { /* el teléfono no las admite así */ }
@@ -3640,6 +3696,7 @@ function revisar() {
     a.vistos.push(...nuevos.map(b => b.mmsi));
     if (a.vistos.length > 4000) a.vistos.splice(0, a.vistos.length - 4000);
   });
+  revisarZonas();
   guardar();
   insignia();
   if (!cajon.hidden && (pestania === 'objetivos' || pestania === 'avisos') && !cajon.contains(document.activeElement)) pintar();
@@ -3655,6 +3712,77 @@ function buscarAusentes() {
 }
 DIRECTO.alRecibir(u => { const o = S.objetivos[u.mmsi]; if (o) anotar(o, u.mmsi, {t: u.t, lat: u.lat, lon: u.lon, sog: u.sog, z: DIRECTO.barco(u.mmsi)?.z || o.ultimo?.z || null, fuente: u.fuente}); });
 const suscribir = () => DIRECTO.seguir(Object.keys(S.objetivos).map(Number));
+
+/* ---------- seguir un incidente, una alerta o un cruce: se vigila lo que cambia a su alrededor ---------- */
+const millas = (a, b) => km(a, b) / 1.852;
+const SANCIONADOS_TODOS = new Set([...SANCIONADOS, ...(D.sancionesMundo?.buques || []).filter(x => x[3].length).flatMap(x => x[0])]);
+const interesa = b => ['CN', 'HK', 'MO', 'RU', 'IR'].includes(b.f) || SANCIONADOS_TODOS.has(b.mmsi);
+const NOMBRE_TIPO = {barco: 'barcos de China, Rusia, Irán o sancionados', cruce: 'cruces', mancha: 'manchas', incidente: 'incidentes', aviso: 'avisos a navegantes'};
+/* lo que hay cerca, por fuente; una fuente que todavía no cargó no se cuenta (si no, todo parecería nuevo) */
+function cercaDe(z) {
+  const r = {}, dentro = o => millas(z, o) <= z.radio;
+  r.incidente = [...D.incidentes.filas.map(f => ({lat: f[2], lon: f[1], k: 'i:' + f[12], texto: `incidente con personas del ${f[0]}`})),
+    ...D.pirateria.filas.map(f => ({lat: f.lat, lon: f.lon, k: 'p:' + f.fecha + f.lugar, texto: `hecho de piratería o robo del ${f.fecha.split('-').reverse().join('/')}: ${f.lugar}`}))].filter(dentro);
+  const hoy = new Date().toISOString().slice(0, 10);
+  r.aviso = D.avisos.filas.filter(a => (!a.vence || a.vence >= hoy) && dentro(a)).map(a => ({k: 'a:' + a.numero, texto: `aviso a navegantes ${a.numero}: ${a.resumen}`}));
+  const m = window.manchasVivas?.();
+  if (m?.estado === 'listo') r.mancha = m.filas.filter(dentro).map(a => ({k: `m:${a.lat.toFixed(3)},${a.lon.toFixed(3)}`, texto: `mancha en el agua de ${a.km2.toFixed(1).replace('.', ',')} km²`}));
+  if (enVivo()) {
+    r.barco = BARCOS.filter(b => interesa(b) && dentro(b)).map(b => ({k: 'b:' + b.mmsi, mmsi: b.mmsi, texto: `${b.n} (${b.f ? bandera(b.f) : 'bandera sin dato'}${SANCIONADOS_TODOS.has(b.mmsi) ? ', en lista de sanciones' : ''})`}));
+    r.cruce = (window.proteoCruces?.() || []).filter(c => c.nivel !== 'baja' && dentro(c)).map(c => ({k: 'c:' + c.id, texto: c.titulo, nivel: c.nivel}));
+  }
+  return r;
+}
+function revisarZonas() {
+  const zonas = Object.values(S.zonas);
+  if (!zonas.length) return;
+  window.pedirManchas?.();
+  const ahoraT = Date.now();
+  zonas.forEach(z => {
+    const cerca_ = cercaDe(z), nuevas = [], idas = [], partida = [];
+    z.vistos ??= {}; z.base ??= []; z.historia ??= [];
+    Object.entries(cerca_).forEach(([tipo, lista]) => {
+      const primera = !z.base.includes(tipo);
+      lista.forEach(x => {
+        const antes = z.vistos[x.k];
+        if (!antes && !primera) nuevas.push(tipo === 'barco' ? `entró ${x.texto}` : tipo === 'cruce' ? `apareció un cruce: ${x.texto}` : `aparece ${x.texto}`);
+        else if (antes && x.nivel && antes.nivel !== x.nivel) nuevas.push(`el cruce "${x.texto}" pasó a prioridad ${x.nivel}`);
+        z.vistos[x.k] = {t: ahoraT, tipo, texto: x.texto, nivel: x.nivel};
+      });
+      if (primera) { z.base.push(tipo); partida.push(`${NOMBRE_TIPO[tipo]}: ${lista.length}`); }
+      /* un barco o un cruce que falta media hora seguida se da por ido; antes puede ser un corte de señal */
+      else if (tipo === 'barco' || tipo === 'cruce') Object.entries(z.vistos).filter(([, v]) => v.tipo === tipo && ahoraT - v.t > 30 * MIN).forEach(([k, v]) => {
+        idas.push(tipo === 'barco' ? `${v.texto} ya no se ve en el área` : `dejó de cumplirse el cruce: ${v.texto}`);
+        delete z.vistos[k];
+      });
+    });
+    if (partida.length) z.historia.unshift({t: ahoraT, texto: `Punto de partida a menos de ${z.radio} millas · ${partida.join(' · ')}`});
+    const cambios = [...nuevas, ...idas];
+    cambios.slice(0, 5).forEach(c => { z.historia.unshift({t: ahoraT, texto: c}); avisar(`${z.titulo}: ${c}`, null, z.id); });
+    if (cambios.length > 5) { z.historia.unshift({t: ahoraT, texto: `y ${cambios.length - 5} cambios más`}); avisar(`${z.titulo}: y ${cambios.length - 5} cambios más`, null, z.id); }
+    z.historia.length = Math.min(z.historia.length, 60);
+  });
+}
+function seguirZona(d) {
+  if (S.zonas[d.id]) delete S.zonas[d.id];
+  else { S.zonas[d.id] = {...d, radio: 25, desde: Date.now()}; revisarZonas(); }
+  guardar(); insignia();
+}
+function mostrarZona(z) {
+  if (movil()) cerrar();
+  irA(ESCENAS.some(e => e.k === z.escena) ? z.escena : 'trafico');
+  enfocar(...WL(z.lon, z.lat), 8);
+}
+/* lo que se sigue, para la tarea que avisa con la página cerrada */
+function bajarLista() {
+  const lista = {version: 1, barcos: Object.entries(S.objetivos).map(([mmsi, o]) => ({mmsi: +mmsi, nombre: o.n})),
+    zonas: Object.values(S.zonas).map(z => ({titulo: z.titulo, lat: z.lat, lon: z.lon, millas: z.radio}))};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(lista, null, 1)], {type: 'application/json'}));
+  a.download = 'objetivos.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 
 /* ---------- marcar y ver ---------- */
 function seguir(mmsi, n, f) {
@@ -3707,7 +3835,10 @@ function resultados() {
 }
 function vistaObjetivos() {
   const barcos = Object.entries(S.objetivos);
-  return `<h4>Embarcaciones<\/h4>${barcos.length ? `<ul>${barcos.map(([id, o]) => { const u = o.ultimo;
+  const zonas = Object.values(S.zonas);
+  return `<h4>Incidentes, alertas y cruces<\/h4>${zonas.length ? `<ul>${zonas.map(z => `<li><p><b>${esc(z.titulo)}<\/b><small>${esc(z.tipo || 'Zona')} · a ${z.radio} millas<\/small>${(z.historia || []).slice(0, 4).map(h => `<small>${fechaHora(h.t)} · ${esc(h.texto)}<\/small>`).join('')}<\/p><p>${bt('verzona', z.id, 'Ver')}${bt('radio', z.id, `Radio: ${z.radio} millas`)}${bt('quitarzona', z.id, 'Quitar')}<\/p><\/li>`).join('')}<\/ul>` : '<p class="nota">Ninguno. Abra la ficha de un incidente, una alerta o un cruce y elija Seguir esta zona.<\/p>'}
+  ${barcos.length || zonas.length ? `<p>${bt('lista', '', 'Bajar mi lista para los avisos por correo o Telegram')}<\/p>` : ''}
+  <h4>Embarcaciones<\/h4>${barcos.length ? `<ul>${barcos.map(([id, o]) => { const u = o.ultimo;
       return `<li><p><b>${esc(o.n)}<\/b><small>${esc(o.f ? bandera(o.f) : 'bandera sin dato')} · ${u ? `señal ${hace(u.t)}${u.z ? ` · aguas de ${esc(paisDe(u.z))}` : ''}${u.sog != null ? ` · ${String(u.sog).replace('.', ',')} nudos` : ''}` : 'sin señal todavía'}<\/small><\/p><p>${bt('ver', id, 'Ver')}${bt('seguir', id, 'Quitar', ` data-n="${esc(o.n)}"`)}<\/p><\/li>`; }).join('')}<\/ul>` : '<p class="nota">Ninguna. Toque un barco en el mapa, o búsquelo, y elija Seguir.<\/p>'}
   ${barcos.length > 10 ? '<p class="nota">Llegan al instante las 10 primeras; el resto, con la lectura periódica.<\/p>' : ''}
   <h4>Actores<\/h4>${S.actores.length ? `<ul>${S.actores.map((a, i) => `<li><p><b>${esc(nombreActor(a))}<\/b><small>${miles(delActor(a).length)} emitiendo ahora<\/small><\/p><p>${bt('veractor', i, 'Ver en el mapa')}${bt('quitaractor', i, 'Quitar')}<\/p><\/li>`).join('')}<\/ul>` : '<p class="nota">Ninguno. Un actor es una bandera o un grupo de barcos con el mismo nombre.<\/p>'}
@@ -3719,7 +3850,7 @@ function vistaAvisos() {
   sinLeer = 0; insignia();
   const pide = window.Notification && Notification.permission === 'default';
   return `<p class="nota">Los avisos funcionan mientras esta página está abierta, en una pestaña a la vista o de fondo.<\/p>${pide ? `<p>${bt('notificar', '', 'Avisarme con una notificación del equipo')}<\/p>` : ''}
-  ${S.avisos.length ? `<ul>${S.avisos.map(a => `<li><p>${esc(a.texto)}<small>${fechaHora(a.t)}<\/small><\/p>${a.mmsi ? `<p>${bt('ver', a.mmsi, 'Ver')}<\/p>` : ''}<\/li>`).join('')}<\/ul><p>${bt('borraravisos', '', 'Borrar los avisos')}<\/p>` : '<p class="nota">Todavía no hay avisos. Aparecen cuando un objetivo cambia de aguas, deja de recibirse o queda junto a otro, y cuando un actor suma un barco.<\/p>'}`;
+  ${S.avisos.length ? `<ul>${S.avisos.map(a => `<li><p>${esc(a.texto)}<small>${fechaHora(a.t)}<\/small><\/p>${a.mmsi ? `<p>${bt('ver', a.mmsi, 'Ver')}<\/p>` : a.zona && S.zonas[a.zona] ? `<p>${bt('verzona', a.zona, 'Ver')}<\/p>` : ''}<\/li>`).join('')}<\/ul><p>${bt('borraravisos', '', 'Borrar los avisos')}<\/p>` : '<p class="nota">Todavía no hay avisos. Aparecen cuando un barco seguido cambia de aguas, deja de recibirse o queda junto a otro, cuando algo cambia cerca de una zona seguida y cuando un actor suma un barco.<\/p>'}`;
 }
 function vistaDatos() {
   return `<h4>Citar<\/h4><p>${bt('enlace', '', 'Copiar el enlace a esta vista')}<\/p><p>${bt('cita', '', 'Copiar la cita')}<\/p><p class="nota" data-hecho><\/p>
@@ -3763,6 +3894,10 @@ cajon.addEventListener('click', e => {
     if (!S.actores.some(x => x.tipo === tipo && x.valor === valor)) { const nuevo = {tipo, valor}; if (enVivo()) nuevo.vistos = delActor(nuevo).map(x => x.mmsi); S.actores.push(nuevo); guardar(); }
     return repintar();
   }
+  if (a === 'verzona') return mostrarZona(S.zonas[d]);
+  if (a === 'quitarzona') { delete S.zonas[d]; guardar(); return repintar(); }
+  if (a === 'radio') { const z = S.zonas[d]; z.radio = z.radio === 10 ? 25 : z.radio === 25 ? 50 : 10; z.vistos = {}; z.base = []; revisarZonas(); guardar(); return repintar(); }
+  if (a === 'lista') return bajarLista();
   if (a === 'quitaractor') { if (resaltado === S.actores[+d]) resaltado = null; S.actores.splice(+d, 1); guardar(); return repintar(); }
   if (a === 'veractor') { resaltado = S.actores[+d]; if (movil()) cerrar(); filtroT = null; vistaT = 0; irA('trafico'); return; }
   if (a === 'notificar') return Notification.requestPermission().then(repintar);
@@ -3825,6 +3960,21 @@ function abrirEnlace() {
 let abierto = null;
 const fichaPrevia = fichaBarco;
 fichaBarco = b => { abierto = b; fichaPrevia(b); ponerBoton(); };
+/* la ficha de cualquier cosa con coordenadas que no sea un barco: se sigue el lugar */
+function botonZona() {
+  if (ficha.hidden || ficha.querySelector('[data-seguirzona]')) return;
+  const dt = [...ficha.querySelectorAll('dt')];
+  if (dt.some(x => x.textContent === 'MMSI')) return;
+  const m = /([\d,]+)° ([NS]), ([\d,]+)° ([OE])/.exec(dt.find(x => x.textContent === 'Coordenadas' || x.textContent === 'Centro aproximado')?.nextElementSibling?.textContent || ''), h3 = ficha.querySelector('h3');
+  if (!m || !h3) return;
+  const num = t => +t.replace(',', '.'), lat = num(m[1]) * (m[2] === 'S' ? -1 : 1), lon = num(m[3]) * (m[4] === 'O' ? -1 : 1), titulo = h3.textContent.slice(0, 120);
+  const d = {id: `${titulo}|${lat.toFixed(2)},${lon.toFixed(2)}`, titulo, tipo: ficha.querySelector('.tipo')?.textContent.slice(0, 60) || '', lat, lon, escena: actual >= 0 ? ESCENAS[actual].k : 'trafico'};
+  const p = document.createElement('p');
+  p.className = 'que';
+  p.innerHTML = `<button type="button" class="chip" data-seguirzona>${S.zonas[d.id] ? '◉ Siguiendo este lugar · quitar' : '◎ Seguir este lugar y sus cambios'}<\/button>`;
+  h3.insertAdjacentElement('afterend', p);
+  p.firstChild.onclick = () => { seguirZona(d); p.remove(); botonZona(); if (!cajon.hidden) pintar(); };
+}
 function ponerBoton() {
   if (!abierto || ficha.hidden || ficha.querySelector('[data-marcar]') || ![...ficha.querySelectorAll('dd')].some(d => d.textContent === String(abierto.mmsi))) return;
   const p = document.createElement('p');
@@ -3833,7 +3983,7 @@ function ponerBoton() {
   ficha.querySelector('h3')?.insertAdjacentElement('afterend', p);
   p.firstChild.onclick = () => { seguir(abierto.mmsi, abierto.n, abierto.f); p.remove(); ponerBoton(); if (!cajon.hidden) pintar(); };
 }
-new MutationObserver(ponerBoton).observe(ficha, {childList: true, subtree: true});
+new MutationObserver(() => { ponerBoton(); botonZona(); }).observe(ficha, {childList: true, subtree: true});
 const chispasPrevias = pintarChispas;
 pintarChispas = () => {
   chispasPrevias();
