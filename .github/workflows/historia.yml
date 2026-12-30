@@ -1,0 +1,30 @@
+# Historia diaria de Proteo. Se copia a .github/workflows/ del repositorio proteo, con juntar.py, aguas.json
+# y hechos.json en historia/. Guarda en la rama aparte "vivo-historia", que la página lee.
+name: Historia diaria
+on:
+  schedule:
+    - cron: '37 */3 * * *'   # cada tres horas
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: historia
+jobs:
+  juntar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Juntar y guardar
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git clone -q --depth=1 -b vivo-historia "$URL" "$RUNNER_TEMP/h" || { git init -q -b vivo-historia "$RUNNER_TEMP/h" && git -C "$RUNNER_TEMP/h" remote add origin "$URL"; }
+          HISTORIA_DIR="$RUNNER_TEMP/h" python3 -I -X utf8 historia/juntar.py
+          cd "$RUNNER_TEMP/h"
+          git config user.name fundacion-sherman-kent
+          git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || git commit -qm "Foto de la señal"
+          git push -q origin vivo-historia
