@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proteo · Desde el satélite</title>
+<style>
+body{margin:0;background:#F9F9F7;color:#00121E;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:58em;margin:0 auto;padding:20px 16px 60px}
+header{background:#00121E;color:#F9F9F7;padding:18px 16px}
+header div{max-width:58em;margin:0 auto}
+header p{margin:0;color:#C6C6C5;font-size:13px}
+h1{margin:4px 0;font-size:28px}
+h2{margin:34px 0 8px;font-size:20px;border-bottom:3px solid #8C00E0;padding-bottom:4px}
+h3{margin:22px 0 6px;font-size:16px}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{text-align:left;vertical-align:top;padding:5px 8px 5px 0;border-bottom:1px solid #C6C6C5;overflow-wrap:anywhere}
+th{font-size:12px;color:#606060}
+a{color:#8C00E0;overflow-wrap:anywhere}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:40em}
+.par figure{margin:0}
+.par img{width:100%;display:block;border-radius:6px}
+figcaption,.nota{font-size:13px;color:#606060}
+.barra{display:flex;gap:8px;flex-wrap:wrap}
+button,.barra a{font:inherit;font-size:13px;border:1px solid #8C00E0;background:#fff;color:#8C00E0;border-radius:999px;padding:6px 14px;text-decoration:none;cursor:pointer}
+@media print{header{background:none;color:#00121E;padding:0}header p{color:#606060}.barra{display:none}section{break-inside:avoid}}
+@media (max-width:600px){h1{font-size:23px}table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header><div><p>Fundación Sherman Kent</p><h1>Proteo · Desde el satélite</h1><p id="cuando">Trayendo las imágenes.</p></div></header>
+<main id="cuerpo"></main>
+<script>
+const BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'satelite/vista/' : 'https://raw.githubusercontent.com/fundacion-sherman-kent/proteo/vivo-satelite/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fecha = d => d ? d.slice(0, 10).split('-').reverse().join('/') : 'sin fecha';
+const coma = n => String(n ?? '—').replace('.', ',');
+const PAIS = {ARG: 'Argentina', BRA: 'Brasil', CHL: 'Chile', PER: 'Perú', COL: 'Colombia', ECU: 'Ecuador', VEN: 'Venezuela', CUB: 'Cuba', NIC: 'Nicaragua', MEX: 'México', DOM: 'República Dominicana', URY: 'Uruguay'};
+const liga = u => /^https?:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">ver</a>` : '';
+const traer = n => fetch(BASE + n, {referrerPolicy: 'no-referrer', cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+const sitio = s => `<section id="${esc(s.id)}"><h3>${esc(PAIS[s.iso] || s.iso)} · ${esc(s.nombre)}</h3>
+  <div class="par">${['antes', 'despues'].map(q => `<figure><img loading="lazy" src="${BASE}${encodeURIComponent(s.id)}-${q}.jpg" alt="${esc(s.nombre)}, ${fecha(s[q])}"><figcaption>${fecha(s[q])}</figcaption></figure>`).join('')}</div>
+  <p class="nota">Diferencia: ${coma(s.cambio)} % · ${esc(s.tipo)} · cuadro de ${coma(s.km)} km · ${Number(s.lat)}, ${Number(s.lon)} ·
+  <a href="https://browser.dataspace.copernicus.eu/?zoom=15&lat=${Number(s.lat)}&lng=${Number(s.lon)}" target="_blank" rel="noopener noreferrer">abrir en el visor de Copernicus</a></p></section>`;
+Promise.all([traer('satelite.json'), traer('compras.json').catch(() => null)]).then(([j, c]) => {
+  document.getElementById('cuando').textContent = `Armado el ${new Date(j.hecho * 1000).toLocaleDateString('es-AR', {dateStyle: 'long'})}`;
+  const temas = c ? [...new Set(c.filas.flatMap(f => f.temas))].sort() : [];
+  const compras = !c || !c.filas.length ? '<p>Sin dato esta vez.</p>' : `<p class="nota">Brasil (Portal Nacional de Contratações Públicas, últimos 14 días) y Colombia (SECOP II, últimos 120 días), buscadas por palabras. Una compra es un indicio, no una prueba de lo que se construye. Puede haber falsos aciertos.</p>` +
+    temas.map(t => `<h3>${esc(t)}</h3><table><tr><th>Fecha</th><th>Quién compra</th><th>Qué dice</th><th></th></tr>${c.filas.filter(f => f.temas.includes(t)).slice(0, 15).map(f => `<tr><td>${fecha(f.fecha)}</td><td>${esc(PAIS[f.iso])}<br>${esc(f.comprador)}</td><td>${esc(f.que)}</td><td>${liga(f.url)}</td></tr>`).join('')}</table>`).join('');
+  document.getElementById('cuerpo').innerHTML = `<div class="barra"><button type="button" id="imprimir">Guardar como PDF</button><a href="./">Volver al mapa</a></div>
+  <p class="nota">La máquina compara dos imágenes de cada sitio y lista compras publicadas. No dice qué se construye ni por qué: eso lo aprecia una persona. Con 10 metros por punto se ven obras, muelles y buques grandes; no drones, misiles ni lanchas chicas. El porcentaje también sube por la luz, la marea o nubes finas.</p>
+  <h2>Sitios vigilados (${j.sitios.length})</h2>${j.sitios.map(sitio).join('')}
+  ${j.fallas.length ? `<p class="nota">Sin comparar esta vez: ${j.fallas.length} sitios (sin imagen despejada o sin ubicación).</p>` : ''}
+  <h2>Compras de defensa que conviene mirar</h2>${compras}
+  <p class="nota">Contiene datos Copernicus Sentinel modificados, leídos del archivo abierto de AWS. Ubicaciones: OpenStreetMap (ODbL).</p>`;
+  document.getElementById('imprimir').onclick = () => print();
+}).catch(() => { document.getElementById('cuando').textContent = 'La capa no se pudo traer ahora. Recargue la página en unos minutos.'; });
+</script>
+</body>
+</html>
