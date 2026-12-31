@@ -22,6 +22,7 @@ jobs:
           URL="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
           git clone -q --depth=1 -b vivo-historia "$URL" "$RUNNER_TEMP/h" || { git init -q -b vivo-historia "$RUNNER_TEMP/h" && git -C "$RUNNER_TEMP/h" remote add origin "$URL"; }
           HISTORIA_DIR="$RUNNER_TEMP/h" python3 -I -X utf8 historia/juntar.py
+          python3 -I -X utf8 historia/parte.py "$RUNNER_TEMP/h" index.html || echo '::warning::el parte no se pudo armar'
           cd "$RUNNER_TEMP/h"
           git config user.name fundacion-sherman-kent
           git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com
