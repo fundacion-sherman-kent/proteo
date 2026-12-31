@@ -5521,9 +5521,13 @@ tocarRegion = (k, px, py) => {
    Trae además un reconocedor propio (GuiaFUSKAprender) que entiende pedidos escritos de otra forma o con errores:
    corre en cualquier teléfono y navegador, sin descargar nada, sin clave y sin costo.
 
-   Uso:  GuiaFUSK({nombre, saludo, sugerencias: [texto], responder(pedido) -> {texto, datos: [texto], acciones: [[rótulo, función]]},
-                   contenedor, antesDeAbrir})
-   "texto" y "datos" son HTML armado por la plataforma, con lo ajeno ya escapado. */
+   Uso:  GuiaFUSK({nombre, saludo, sugerencias: [texto], contenedor, antesDeAbrir,
+                   responder(pedido, orden, recordado) -> {texto, datos: [texto], acciones: [[rótulo, función, clave]], aprender},
+                   otras(pedido, orden) -> [[rótulo, función, clave]],     // opciones para "No era lo que buscaba"
+                   buzon(pedido) -> promesa})                              // opcional: avisar a la Fundación
+   "texto" y "datos" son HTML armado por la plataforma, con lo ajeno ya escapado.
+   Aprende en el equipo de cada persona: si elige una opción tras una duda o una corrección, la próxima vez ese pedido
+   (o uno casi igual) va a lo que eligió. Nada de esto sale del equipo. */
 /* reconocedor propio: compara el pedido con ejemplos, por trozos de palabras, así tolera errores de tipeo.
    Aprende en el momento, pesa nada, corre en cualquier navegador y no inventa: solo elige entre lo que ya existe. */
 window.GuiaFUSKAprender = ejemplos => {
@@ -5590,6 +5594,7 @@ window.GuiaFUSK = cfg => {
 .gf-pie{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(198,198,197,.2)}.gf-pie input{flex:1;min-width:0;font:500 13px Inter,sans-serif;color:#F9F9F7;background:#00121E;border:1px solid rgba(102,123,137,.75);border-radius:99px;padding:8px 13px}
 .gf-pie button{font:800 13px Inter,sans-serif;color:#fff;background:#8C00E0;border:0;border-radius:99px;padding:0 14px;cursor:pointer}
 .gf-ia{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid rgba(198,198,197,.2);font-size:11px;color:#C6C6C5}.gf-ia[hidden]{display:none}.gf-ia span{flex:1}
+.gf-mal{display:block;margin-top:8px;padding:0;font:500 11px Inter,sans-serif;color:#C6C6C5;background:none;border:0;text-decoration:underline;cursor:pointer}
 .gf-ia button{font:700 11px Inter,sans-serif;color:#fff;background:#8C00E0;border:0;border-radius:99px;padding:5px 11px;cursor:pointer;white-space:nowrap}
 @media (max-width:819px){.gf-boton{right:auto;left:12px;top:178px;bottom:auto;padding:0;width:34px;height:34px;justify-content:center}.gf-boton span{display:none}.gf-caja{left:8px;right:8px;bottom:64px;width:auto;height:min(72%,560px)}}`;
   document.head.append(estilo);
@@ -5605,12 +5610,38 @@ window.GuiaFUSK = cfg => {
   donde.append(boton, caja);
   const hilo = caja.querySelector('.gf-hilo'), campo = caja.querySelector('input');
 
-  function decir(html, acciones = [], yo = false) {
+  /* memoria propia de cada equipo: pedido -> lo que la persona eligió */
+  const CLAVE = 'gf-mem:' + cfg.nombre;
+  let memoria = [];
+  try { memoria = (JSON.parse(localStorage.getItem(CLAVE)) || []).filter(x => x && x.t && x.k).slice(0, 80); } catch { /* sin almacenamiento, dura la visita */ }
+  /* ¿es el mismo pedido? Las mismas palabras que importan, tolerando una letra de más, de menos o cambiada. Se exige
+     así para que "puertos en Chile" no herede lo aprendido de "pesca en Chile" */
+  const VACIAS = new Set('el la los las un una unos unas de del en al a y o que por para con me mi se lo le su sus'.split(' '));
+  const palabras = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(p => p && !VACIAS.has(p));
+  const casi = (a, b) => {
+    if (a === b) return true;
+    if (a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+  };
+  const mismo = (a, b) => {
+    const x = palabras(a), libres = palabras(b);
+    return !!x.length && x.length === libres.length && x.every(p => { const i = libres.findIndex(q => casi(p, q)); if (i < 0) return false; libres.splice(i, 1); return true; });
+  };
+  function anotar(t, k) {          /* sin clave: olvida lo aprendido para ese pedido */
+    memoria = memoria.filter(x => !mismo(x.t, t));
+    if (k) memoria.unshift({t: t.slice(0, 200), k});
+    memoria = memoria.slice(0, 80);
+    try { localStorage.setItem(CLAVE, JSON.stringify(memoria)); } catch { /* idem */ }
+  }
+  const recordado = t => memoria.find(x => mismo(x.t, t))?.k || null;
+
+  function decir(html, acciones = [], yo = false, alElegir = null) {
     const m = document.createElement('div');
     m.className = 'gf-m' + (yo ? ' yo' : ''); m.innerHTML = html;
     if (acciones.length) {
       const f = document.createElement('div'); f.className = 'gf-ac';
-      acciones.forEach(([t, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { cerrar(); fn(); };      /* la conversación queda guardada para volver */ f.append(b); });
+      acciones.forEach(([t, fn, k]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { if (k) alElegir?.(k); cerrar(); fn(); };      /* la conversación queda guardada para volver */ f.append(b); });
       m.append(f);
     }
     hilo.append(m); hilo.scrollTop = yo ? hilo.scrollHeight : Math.max(0, m.offsetTop - hilo.offsetTop - 8);
@@ -5640,9 +5671,34 @@ window.GuiaFUSK = cfg => {
     if (!t) return;
     decir(esc(t), [], true);
     let orden = null;
-    if (cfg.ia?.lista()) try { orden = await cfg.ia.ordenar(t); } catch { /* responde con las reglas */ }
-    const r = cfg.responder(t, orden) ||{texto: 'No entendí el pedido. Pruebe con un país, una zona, un barco, un puerto o un tema.', acciones: chips()};
-    decir(`${r.texto}${r.datos?.length ? `<ul>${r.datos.map(d => `<li>${d}<\/li>`).join('')}<\/ul>` : ''}`, r.acciones || []);
+    const antes = recordado(t);
+    if (!antes && cfg.ia?.lista()) try { orden = await cfg.ia.ordenar(t); } catch { /* responde con las reglas */ }
+    const r = cfg.responder(t, orden, antes) || {noEntendi: true, texto: 'No entendí el pedido. Pruebe con un país, una zona, un barco, un puerto o un tema.', acciones: chips()};
+    const m = decir(`${antes ? '<small>Según lo que eligió antes en este equipo.<\/small>' : ''}${r.texto}${r.datos?.length ? `<ul>${r.datos.map(d => `<li>${d}<\/li>`).join('')}<\/ul>` : ''}`,
+      r.acciones || [], false, r.aprender ? k => anotar(t, k) : null);
+    if (cfg.otras && !r.sinCorreccion) {
+      const no = document.createElement('button');
+      no.type = 'button'; no.className = 'gf-mal'; no.textContent = r.noEntendi ? 'Muéstreme opciones y lo aprendo' : 'No era lo que buscaba';
+      no.onclick = () => { no.remove(); corregir(t, orden); };
+      m.append(no);
+    }
+  }
+  /* la corrección: se olvida lo que había, se ofrecen caminos y se aprende el que elija */
+  function corregir(t, orden) {
+    anotar(t, null);
+    const m = decir('¿Qué buscaba? Elija y la próxima vez le muestro eso primero.', cfg.otras(t, orden), false, k => anotar(t, k));
+    const otra = document.createElement('button');
+    otra.type = 'button'; otra.className = 'gf-mal'; otra.textContent = 'Ninguna de estas';
+    otra.onclick = () => {
+      otra.remove();
+      if (!cfg.buzon) return decir('Pruebe escribirlo de otra forma: un país, una zona, un barco, un puerto o un tema.');
+      const aviso = decir('Puede avisarnos qué le faltó. Se envía solo el texto de su pedido, sin su nombre.');
+      const enviar = document.createElement('button');
+      enviar.type = 'button'; enviar.className = 'gf-mal'; enviar.textContent = 'Enviar a la Fundación';
+      enviar.onclick = () => { enviar.disabled = true; cfg.buzon(t).then(() => decir('Enviado. Gracias.'), () => { enviar.disabled = false; decir('No se pudo enviar. Pruebe más tarde.'); }); };
+      aviso.append(enviar);
+    };
+    m.append(otra);
   }
   function abrir() {
     cfg.antesDeAbrir?.();
@@ -5728,8 +5784,9 @@ const APRENDE = window.GuiaFUSKAprender(EJEMPLOS);
 const escena = k => ESCENAS.find(e => e.k === k);
 const abrir = (k, iso) => [`Abrir ${escena(k)?.nombre || k}${iso ? ` · ${L.nombre(iso)}` : ''}`, () => L.irConPais(k, iso)];
 const planos = lista => lista.map(x => x.t);
-const opcion = k => k === 'correo' ? ['Avisos por correo', () => { location.hash = ''; location.hash = '#correo'; }]
-  : k === 'pantalla' ? ['Explicar esta pantalla', () => { window.proteoGuia.abrir(); window.proteoGuia.preguntar('¿Qué es esta pantalla?'); }] : abrir(k);
+/* una opción que la guía puede aprender: lleva la clave del tema */
+const opcion = (k, iso) => k === 'correo' ? ['Avisos por correo', () => { location.hash = ''; location.hash = '#correo'; }, k]
+  : k === 'pantalla' ? ['Explicar esta pantalla', () => { window.proteoGuia.abrir(); window.proteoGuia.preguntar('¿Qué es esta pantalla?'); }, k] : [...abrir(k, iso), k];
 const paisDe = t => PAISES_T.find(([n]) => new RegExp(`(^| )${n}( |$)`).test(t))?.[1] || Object.entries(GENTILICIOS).find(([r]) => new RegExp(`(^| )${r}`).test(t))?.[1] || null;
 let ultimoPais = null;
 
@@ -5739,28 +5796,36 @@ function deBarco(t) {
   return h.length ? {texto: `Encontré ${h.length === 1 ? 'esto' : 'estos'}:`, acciones: h.map(x => [`${x.nombre} · ${x.que}`, x.al])} : null;
 }
 
-/* orden: los temas según la IA propia, si el usuario la encendió; si no, null */
-function responder(pedido, orden) {
+/* lo que se ofrece cuando la respuesta no era la buscada */
+function otras(pedido, orden) {
+  const t = sin(pedido), iso = paisDe(t);
+  const temas = [...(orden ? orden.slice(0, 5).map(d => d.k) : [APRENDE(t).k]), 'parte', 'trafico', 'puertos', 'milla', 'vigilancia', 'extra', 'cruces', 'alertas'];
+  return [...new Set(temas)].filter(k => k && k !== 'otro').slice(0, 8).map(k => opcion(k, iso));
+}
+
+/* orden: los temas según la IA propia, si el usuario la encendió; si no, null. recordado: lo que esta persona eligió antes */
+function responder(pedido, orden, recordado) {
+  if (recordado === 'correo' || recordado === 'pantalla') return responder(recordado === 'correo' ? 'avisos por correo' : 'que es esta pantalla');
   const t = sin(pedido), aqui = actual >= 0 ? ESCENAS[actual].k : 'quien';
-  if (/correo|mail|suscri|boletin|avisenme|avisame/.test(t))
+  if (!recordado && /correo|mail|suscri|boletin|avisenme|avisame/.test(t))
     return {texto: 'Puede pedir las alertas y los cambios por correo. Solo se pide el correo, y queda anotado también en el boletín de la Fundación.', acciones: [['Pedir avisos por correo', () => { location.hash = ''; location.hash = '#correo'; }]]};
-  if (/que (es|veo|muestra) (esto|esta)|esta pantalla|explica|como (se )?(usa|leo|funciona)|que hago aca|^ayuda/.test(t))
+  if (!recordado && /que (es|veo|muestra) (esto|esta)|esta pantalla|explica|como (se )?(usa|leo|funciona)|que hago aca|^ayuda/.test(t))
     return {texto: `<b>${escena(aqui)?.nombre || 'Esta pantalla'}.<\/b> ${EXPLICA[aqui] || ''}`, datos: ['La barra de abajo cambia de pantalla; el botón de tres líneas las muestra todas.', 'El botón ⌖ lleva a una zona, un país, un barco o un puerto.', 'Toque una marca del mapa para ver su ficha.'], acciones: ANALIZA(aqui) ? [['Ver el análisis de esta pantalla', () => document.querySelector(`[data-analisis="${aqui}"]`)?.click()]] : []};
-  if (/zoom|acerc|agrand|alej/.test(t))
+  if (!recordado && /zoom|acerc|agrand|alej/.test(t))
     return {texto: 'Use la rueda del mouse o dos dedos, haga doble toque en el mapa o los botones + y −. La casa vuelve a la vista completa. El botón ⌖ lleva directo a una zona, un país o un barco.'};
-  if (/fuente|de donde|confiable|como lo saben/.test(t))
+  if (!recordado && /fuente|de donde|confiable|como lo saben/.test(t))
     return {texto: 'Cada pantalla y cada ficha nombran su fuente. La lista completa está en el botón Fuentes, arriba.', datos: ['La máquina recolecta, cuenta y ordena; no concluye.', 'La señal de los barcos llega sobre todo de antenas en la costa: mar adentro falta mucho.']};
-  if (/descarg|pdf|csv|kml|guardar|imprim/.test(t))
+  if (!recordado && /descarg|pdf|csv|kml|guardar|imprim/.test(t))
     return {texto: 'La ficha de cada país se guarda como PDF, y los cruces se bajan en CSV, GeoJSON o KML.', acciones: [abrir('fichapais', ultimoPais), abrir('cruces')]};
-  if (/^(hola|buen[oa]s|gracias)/.test(t)) return {texto: 'A la orden. Pregunte por un país, una zona, un barco, un puerto o un tema.'};
+  if (/^(hola|buen[oa]s|gracias)/.test(t)) return {sinCorreccion: true, texto: 'A la orden. Pregunte por un país, una zona, un barco, un puerto o un tema.'};
 
   let iso = paisDe(t);
   if (!iso && /^(y |ahi|alli|ese pais|el mismo)/.test(t)) iso = ultimoPais;
   if (iso) ultimoPais = iso;
   const zona = ZONAS_T.find(([, r]) => r.test(t));
-  let tema = TEMAS.find(([r]) => r.test(t)), dudas = null;
+  let tema = recordado ? TEMAS.find(x => x[1] === recordado) : TEMAS.find(([r]) => r.test(t)), dudas = null;
   /* si las reglas no alcanzan, o solo cayeron en lo genérico, decide la IA propia o, sin ella, el parecido de letras */
-  if (!tema || (['extra', 'trafico'].includes(tema[1]) && !/barco|buque|flota|navio|vessel|ship|embarcac/.test(t))) {
+  if (!recordado && (!tema || ['extra', 'trafico'].includes(tema[1]) && !/barco|buque|flota|navio|vessel|ship|embarcac/.test(t))) {
     let elegido = null;
     if (orden) {                                  // los cortes salen de la prueba anotada en ia/LEEME.md
       if (orden[0].puntos >= .89) elegido = orden[0].k;
@@ -5775,7 +5840,7 @@ function responder(pedido, orden) {
       tema = TEMAS.find(x => x[1] === elegido) || tema;
     }
   }
-  if (dudas) return deBarco(t) || {texto: 'No estoy seguro de haber entendido. ¿Busca alguna de estas?', acciones: dudas.map(d => opcion(d.k))};
+  if (dudas) return deBarco(t) || {aprender: true, texto: 'No estoy seguro de haber entendido. ¿Busca alguna de estas?', acciones: dudas.map(d => opcion(d.k))};
 
   if (zona && !iso && tema) {                     // un tema en una zona: lo que dice la pantalla y cómo llegar
     const k = tema[1], a = L.ANALISIS[k]?.(), [, lon, lat, ancho] = I.ZONAS.find(z => z[0] === zona[0]);
@@ -5808,7 +5873,7 @@ function responder(pedido, orden) {
 function ANALIZA(k) { return !!L.ANALISIS[k] && k !== 'fichapais'; }
 
 window.proteoGuia = window.GuiaFUSK({
-  nombre: 'Guía Proteo', contenedor: $('#escenario'), responder, ia: window.GuiaFUSKIA({ejemplos: EJEMPLOS}),
+  nombre: 'Guía Proteo', contenedor: $('#escenario'), responder, otras, ia: window.GuiaFUSKIA({ejemplos: EJEMPLOS}),
   saludo: 'Soy la guía de Proteo. Dígame qué busca: un país, una zona, un barco, un puerto o un tema. Lo llevo y le muestro lo que hay cargado.',
   sugerencias: ['¿Qué pasa hoy?', 'Puertos chinos en Perú', 'Mar austral', '¿Qué es esta pantalla?', 'Quiero avisos por correo'],
   antesDeAbrir: () => { detener(); window.pedirParte?.(); window.pedirCruces?.(); }
