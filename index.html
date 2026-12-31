@@ -5523,7 +5523,7 @@ tocarRegion = (k, px, py) => {
 
    Uso:  GuiaFUSK({nombre, saludo, sugerencias: [texto], contenedor, antesDeAbrir,
                    responder(pedido, orden, recordado) -> {texto, datos: [texto], acciones: [[rótulo, función, clave]], aprender},
-                   otras(pedido, orden) -> [[rótulo, función, clave]],     // opciones para "No era lo que buscaba"
+                   otras(pedido, orden, todas) -> [[rótulo, función, clave]],  // opciones para "No era lo que buscaba"; todas: la lista entera
                    buzon(pedido) -> promesa})                              // opcional: avisar a la Fundación
    "texto" y "datos" son HTML armado por la plataforma, con lo ajeno ya escapado.
    Aprende en el equipo de cada persona: si elige una opción tras una duda o una corrección, la próxima vez ese pedido
@@ -5544,7 +5544,7 @@ window.GuiaFUSKAprender = ejemplos => {
     return {k, puntos};
   };
 };
-/* IA propia, opcional: un modelo chico y libre (multilingual-e5-small, licencia MIT) que corre en el equipo de quien
+/* IA propia: se enciende sola al abrir la guía y se puede apagar. Es un modelo chico y libre (multilingual-e5-small, licencia MIT) que corre en el equipo de quien
    visita. No redacta: entiende el pedido y elige entre lo que la plataforma ya tiene. Nada de lo que se escribe sale del
    equipo. La primera vez baja unos 165 MB y quedan guardados; si el equipo no puede, sigue el ayudante de reglas. */
 window.GuiaFUSKIA = ({ejemplos, modelo = 'Xenova/multilingual-e5-small', biblioteca = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js'}) => {
@@ -5553,15 +5553,21 @@ window.GuiaFUSKIA = ({ejemplos, modelo = 'Xenova/multilingual-e5-small', bibliot
   const dejar = v => { try { localStorage.setItem('gf-ia', v); } catch { /* sin almacenamiento, se pregunta cada vez */ } };
   const limpio = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
   const vector = async t => (await sacar('query: ' + limpio(t), {pooling: 'mean', normalize: true})).data;
+  /* deja que la pantalla respire mientras la IA se prepara (no usa temporizadores: en segundo plano se frenan) */
+  const respirar = () => new Promise(listo => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); listo(); }; c.port2.postMessage(0); });
+  let apagada = false;
   async function cargar(avance) {
-    dejar('cargando');          /* si la pestaña se cierra sola por falta de memoria, queda esta marca y no se reintenta sola */
+    apagada = false;
+    /* si la carga se corta (se cerró la pestaña o faltó memoria) queda la marca: se reintenta una vez y no más */
+    dejar(leer() === 'cargando' ? 'cargando2' : 'cargando');
     try {
       const {pipeline, env} = await import(biblioteca);
       env.allowLocalModels = false;
       sacar = await pipeline('feature-extraction', modelo, {dtype: 'int8', device: 'wasm',
         progress_callback: p => { if (p.status === 'progress' && /\.onnx$/.test(p.file)) avance?.(Math.round(p.progress)); }});
       const listos = [];
-      for (const [k, l] of Object.entries(ejemplos)) for (const e of l) listos.push({k, v: await vector(e)});
+      for (const [k, l] of Object.entries(ejemplos)) for (const e of l) { listos.push({k, v: await vector(e)}); await respirar(); }
+      if (apagada) { sacar = null; return; }          /* la apagaron mientras bajaba */
       casos = listos; dejar('si');
     } catch (e) { sacar = casos = null; dejar('fallo'); throw e; }
   }
@@ -5570,7 +5576,9 @@ window.GuiaFUSKIA = ({ejemplos, modelo = 'Xenova/multilingual-e5-small', bibliot
     lista: () => !!casos,
     antes: leer,
     encender: avance => (cargando ||= cargar(avance).finally(() => { cargando = null; })),
-    apagar: () => { sacar = casos = null; dejar('no'); },
+    apagar: () => { apagada = true; sacar = casos = null; dejar('no'); },
+    /* sola, salvo que la hayan apagado, que ya haya fallado o que el equipo pida ahorrar datos */
+    sola() { const a = leer(); return this.puede() && !casos && (a === 'si' || ((a === null || a === 'cargando') && !navigator.connection?.saveData)); },
     /* los temas, del más parecido al menos parecido */
     async ordenar(texto) {
       const q = await vector(texto), mejor = {};
@@ -5656,15 +5664,18 @@ window.GuiaFUSK = cfg => {
     if (!cfg.ia || !cfg.ia.puede()) return;
     if (cfg.ia.lista()) return pintar('IA propia encendida: corre en su equipo.', 'Apagar');
     const a = cfg.ia.antes();
-    if (a === 'cargando' || a === 'fallo') return pintar('La IA no terminó de cargar en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo');
+    if (a === 'cargando' || a === 'cargando2' || a === 'fallo') return pintar('La IA no terminó de cargar en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo');
     pintar('IA propia: entiende mejor. Descarga única de unos 165 MB; conviene wifi.', 'Encender');
   }
+  let bajando = false;
   function encender() {
-    pintar('Descargando la IA propia…');
-    cfg.ia.encender(p => pintar(`Descargando la IA propia… ${p} %`))
-      .then(estadoIA, () => pintar('No se pudo encender en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo'));
+    const primera = cfg.ia.antes() !== 'si';
+    const aviso = p => { if (bajando) pintar(`${primera ? 'Encendiendo la IA propia: descarga única de unos 165 MB…' : 'Encendiendo la IA propia…'}${p ? ` ${p} %` : ''}`, 'Apagar'); };
+    bajando = true; aviso();
+    cfg.ia.encender(aviso).then(() => { bajando = false; estadoIA(); },
+      () => { bajando = false; pintar('No se pudo encender en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo'); });
   }
-  llave.onclick = () => { if (cfg.ia.lista()) { cfg.ia.apagar(); estadoIA(); } else encender(); };
+  llave.onclick = () => { if (cfg.ia.lista() || bajando) { bajando = false; cfg.ia.apagar(); estadoIA(); } else encender(); };
 
   async function preguntar(texto) {
     const t = texto.trim();
@@ -5684,9 +5695,17 @@ window.GuiaFUSK = cfg => {
     }
   }
   /* la corrección: se olvida lo que había, se ofrecen caminos y se aprende el que elija */
-  function corregir(t, orden) {
+  function corregir(t, orden, todas = false) {
     anotar(t, null);
-    const m = decir('¿Qué buscaba? Elija y la próxima vez le muestro eso primero.', cfg.otras(t, orden), false, k => anotar(t, k));
+    const m = decir(todas ? 'Todos los temas. Elija uno y la próxima vez le muestro eso primero.' : '¿Qué buscaba? Elija y la próxima vez le muestro eso primero.',
+      cfg.otras(t, orden, todas), false, k => anotar(t, k));
+    if (!todas) {
+      const ver = document.createElement('button');
+      ver.type = 'button'; ver.className = 'gf-mal'; ver.textContent = 'Ver todos los temas';
+      ver.onclick = () => { ver.remove(); corregir(t, orden, true); };
+      m.append(ver);
+      return;
+    }
     const otra = document.createElement('button');
     otra.type = 'button'; otra.className = 'gf-mal'; otra.textContent = 'Ninguna de estas';
     otra.onclick = () => {
@@ -5704,8 +5723,7 @@ window.GuiaFUSK = cfg => {
     cfg.antesDeAbrir?.();
     caja.hidden = false; boton.hidden = true;
     if (!hilo.children.length) decir(esc(cfg.saludo), chips());
-    estadoIA();
-    if (cfg.ia?.antes() === 'si' && !cfg.ia.lista()) encender();    /* ya la encendió antes: está guardada en el equipo */
+    if (!bajando) { estadoIA(); if (cfg.ia?.sola()) encender(); }
     if (!matchMedia('(max-width:819px)').matches) campo.focus();
   }
   function cerrar() { caja.hidden = true; boton.hidden = false; }
@@ -5797,8 +5815,9 @@ function deBarco(t) {
 }
 
 /* lo que se ofrece cuando la respuesta no era la buscada */
-function otras(pedido, orden) {
+function otras(pedido, orden, todas) {
   const t = sin(pedido), iso = paisDe(t);
+  if (todas) return [...ESCENAS.map(e => e.k), 'correo'].map(k => { const [rotulo, fn] = opcion(k, iso); return [escena(k)?.nombre || rotulo, fn, k]; });
   const temas = [...(orden ? orden.slice(0, 5).map(d => d.k) : [APRENDE(t).k]), 'parte', 'trafico', 'puertos', 'milla', 'vigilancia', 'extra', 'cruces', 'alertas'];
   return [...new Set(temas)].filter(k => k && k !== 'otro').slice(0, 8).map(k => opcion(k, iso));
 }
@@ -5807,6 +5826,10 @@ function otras(pedido, orden) {
 function responder(pedido, orden, recordado) {
   if (recordado === 'correo' || recordado === 'pantalla') return responder(recordado === 'correo' ? 'avisos por correo' : 'que es esta pantalla');
   const t = sin(pedido), aqui = actual >= 0 ? ESCENAS[actual].k : 'quien';
+  if (recordado && !TEMAS.some(x => x[1] === recordado)) {      // eligió una pantalla que las reglas no nombran
+    if (escena(recordado)) return {texto: `<b>${escena(recordado).nombre}.<\/b> ${EXPLICA[recordado] || ''}`, acciones: [abrir(recordado, paisDe(t))]};
+    recordado = null;
+  }
   if (!recordado && /correo|mail|suscri|boletin|avisenme|avisame/.test(t))
     return {texto: 'Puede pedir las alertas y los cambios por correo. Solo se pide el correo, y queda anotado también en el boletín de la Fundación.', acciones: [['Pedir avisos por correo', () => { location.hash = ''; location.hash = '#correo'; }]]};
   if (!recordado && /que (es|veo|muestra) (esto|esta)|esta pantalla|explica|como (se )?(usa|leo|funciona)|que hago aca|^ayuda/.test(t))
