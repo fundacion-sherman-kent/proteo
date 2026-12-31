@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proteo · Parte del día</title>
+<style>
+body{margin:0;background:#F9F9F7;color:#00121E;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:58em;margin:0 auto;padding:20px 16px 60px}
+header{background:#00121E;color:#F9F9F7;padding:18px 16px}
+header div{max-width:58em;margin:0 auto}
+header p{margin:0;color:#C6C6C5;font-size:13px}
+h1{margin:4px 0;font-size:28px;letter-spacing:.01em}
+h2{margin:34px 0 8px;font-size:20px;border-bottom:3px solid #8C00E0;padding-bottom:4px}
+h3{margin:16px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#606060}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{text-align:left;vertical-align:top;padding:5px 8px 5px 0;border-bottom:1px solid #C6C6C5}
+th{font-size:12px;color:#606060;font-weight:600}
+a{color:#8C00E0;overflow-wrap:anywhere}
+ul{padding-left:18px;margin:6px 0}
+.novedad{border-left:4px solid #FB6500;padding:2px 0 2px 10px;margin:6px 0}
+.apre{background:#fff;border:1px solid #C6C6C5;border-left:4px solid #8C00E0;padding:12px 14px;margin:14px 0}
+.nota{color:#606060;font-size:13px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+button,.barra a{font:inherit;font-size:13px;border:1px solid #8C00E0;background:#fff;color:#8C00E0;border-radius:999px;padding:6px 14px;text-decoration:none;cursor:pointer}
+nav a{display:inline-block;margin:0 10px 4px 0}
+@media print{header{background:none;color:#00121E;padding:0}header p{color:#606060}.barra,nav{display:none}main{padding:0}h2{break-after:avoid}}
+@media (max-width:600px){h1{font-size:23px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><p>Fundación Sherman Kent</p><h1>Proteo · Parte del día</h1><p id="cuando">Trayendo el parte.</p></div></header>
+<main id="cuerpo"></main>
+<script>
+const URL_P = 'https://raw.githubusercontent.com/fundacion-sherman-kent/proteo/vivo-historia/parte.json';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = n => Number(n).toLocaleString('es-AR');
+const dia = d => d ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}` : 'sin dato';
+const hora = t => new Date(t).toLocaleString('es-AR', {timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23'});
+const liga = u => /^https?:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">fuente</a>` : esc(u || '');
+const sitio = e => `${e.lat}, ${e.lon}${e.afuera ? '<br>fuera de las 200 millas' : ''}`;
+const tabla = (cab, filas, total) => filas.length ? `<table><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>${total > filas.length ? `<p class="nota">Se muestran ${filas.length} de ${num(total)}.</p>` : ''}` : '';
+const bloque = (titulo, cab, lista, fila, tope = 10) => lista.length ? `<h3>${titulo} (${num(lista.length)})</h3>${tabla(cab, lista.slice(0, tope).map(fila), lista.length)}` : '';
+function pais(p, j) {
+  const h = p.habitual;
+  return `<section id="${esc(p.iso)}"><h2>${esc(p.nombre)}</h2>
+  ${p.cambios.map(c => `<p class="novedad">${esc(c)}</p>`).join('')}
+  ${tabla(['Qué se oye en sus aguas', 'Ahora', 'Lo habitual'], j.medidas.map(([m, n]) => [esc(n[0].toUpperCase() + n.slice(1)), num(p.ahora[m]), h ? num(h[m]) : 'sin base todavía']), 0)}
+  ${p.radar ? `<p>Detecciones de radar sin señal asociada en los últimos días: <b>${num(p.radar)}</b> (Global Fishing Watch; cubre solo algunas zonas).</p>` : ''}
+  ${p.aviones.length ? `<p>Aviones militares sobre sus aguas ahora: ${p.aviones.map(a => esc(`${a.tipo || 'tipo sin dato'} ${a.vuelo}`)).join(' · ')}.</p>` : ''}
+  ${bloque('Encuentros en el mar', ['Día', 'Barcos', 'Banderas', 'Horas', 'Dónde'], p.encuentros, e => [dia(e.dia), esc(e.barcos.join(' y ')), esc(e.banderas.join(' / ')), num(e.horas), sitio(e)])}
+  ${bloque('Barcos dando vueltas lejos de la costa', ['Día', 'Barco', 'Bandera', 'Horas', 'Dónde'], p.merodeos, e => [dia(e.dia), esc(e.barco), esc(e.bandera), num(e.horas), sitio(e)])}
+  ${bloque('Manchas en el agua vistas por satélite', ['Día', 'Superficie', 'Dónde'], p.manchas, e => [dia(e.dia), `${num(e.km2)} km²`, sitio(e)])}
+  ${bloque('Robos y asaltos en el mar, últimos 30 días', ['Día', 'Qué pasó', 'Fuente'], p.robos, e => [dia(e.dia), esc(e.que), liga(e.fuente)])}
+  ${bloque('Avisos a navegantes vigentes', ['Emitido', 'Qué avisa', 'Fuente'], p.avisos, e => [dia(e.dia), esc(e.que), liga(e.fuente)])}
+  </section>`;
+}
+fetch(URL_P, {referrerPolicy: 'no-referrer', cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+  document.getElementById('cuando').textContent = `Armado el ${hora(j.hecho * 1000)} (hora argentina) · señal de las ${new Date(j.foto).toLocaleTimeString('es-AR', {timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})} · datos de Global Fishing Watch hasta el ${dia(j.gfw_hasta)}`;
+  const a = j.apreciacion?.texto && Date.now() - Date.parse(j.apreciacion.fecha) < 10 * 864e5 ? `<div class="apre"><b>Apreciación de la semana (${dia(j.apreciacion.fecha)})</b><br>${esc(j.apreciacion.texto)}</div>` : '';
+  const con = j.paises.filter(p => p.cambios.length);
+  document.getElementById('cuerpo').innerHTML = `<div class="barra"><button type="button" id="imprimir">Guardar como PDF</button><a href="${URL_P}" download="proteo-parte.json">Bajar los datos</a><a href="./">Volver al mapa</a></div>
+  ${a}<h2>Dónde hay novedades</h2>${con.length ? `<ul>${con.map(p => `<li><a href="#${esc(p.iso)}">${esc(p.nombre)}</a>: ${esc(p.cambios[0])}</li>`).join('')}</ul>` : '<p>Ningún país con novedades según las reglas del parte.</p>'}
+  <p class="nota">Este parte cuenta lo que emite señal y lo que informan las fuentes, y lo compara con lo habitual. No concluye ni atribuye intenciones. La señal llega de antenas en la costa: lejos de ella faltan barcos, y que no haya dato no significa que no haya actividad.${j.dias_de_base < j.base_minima ? ` La comparación con lo habitual empieza a los ${j.base_minima} días de historia; hay ${j.dias_de_base}.` : ''}${j.faltan.length ? ` En esta vuelta no llegó: ${esc(j.faltan.join(', '))}.` : ''}</p>
+  <nav>${[...j.paises].sort((x, y) => x.nombre.localeCompare(y.nombre)).map(p => `<a href="#${esc(p.iso)}">${esc(p.nombre)}</a>`).join('')}</nav>
+  ${j.paises.map(p => pais(p, j)).join('')}
+  <p class="nota">Fuentes: AIS vía Open Waters, con contribuidores de AISHub y receptores voluntarios (ODbL 1.0) · Global Fishing Watch (CC BY-NC 4.0) · SkyTruth Cerulean (CC BY-SA 4.0) · NGA ASAM · adsb.lol (ODbL) · servicios hidrográficos, con enlace en cada aviso.</p>`;
+  document.getElementById('imprimir').onclick = () => print();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(() => { document.getElementById('cuando').textContent = 'El parte no se pudo traer ahora. Recargue la página en unos minutos.'; });
+</script>
+</body>
+</html>
