@@ -6,6 +6,7 @@ Documentación: https://globalfishingwatch.org/our-apis/documentation
 """
 import datetime
 import json
+import math
 import os
 import sys
 import time
@@ -22,6 +23,8 @@ ZONAS_RADAR = {
     'Perú': (-84, -19, -70, -5),
     'Caribe sur': (-78, 8, -60, 16),
     'Plataforma argentina y uruguaya': (-66, -50, -52, -34),
+    'Mar austral argentino y Malvinas': (-70, -58, -50, -50),
+    'Sur y centro de Chile': (-80, -58, -71, -34),
 }
 
 
@@ -121,6 +124,49 @@ def radar(desde, hasta):
     return filas[:4000], faltan
 
 
+# señal de posición tomada también por satélite, para el mar al que no llegan las antenas de la costa. Los recuadros no se pisan
+ZONAS_MAR = {
+    'Atlántico austral': (-70, -60, -30, -45), 'Pacífico austral': (-95, -60, -70, -40), 'Atlántico sur': (-70, -45, -30, -20),
+    'Pacífico sur': (-95, -40, -70, -18), 'Pacífico ecuatorial': (-95, -18, -70, 8), 'Atlántico ecuatorial': (-55, -20, -20, 25),
+    'Caribe': (-90, 8, -55, 25), 'Golfo y Bahamas': (-90, 25, -70, 31), 'Golfo de México': (-98, 18, -90, 31),
+    'Pacífico de Centroamérica': (-98, 8, -90, 18), 'Pacífico mexicano': (-120, 8, -98, 33),
+}
+
+
+def presencia(hoy):
+    """Horas de presencia de barcos por celda de medio grado y bandera, en los últimos seis días disponibles (llegan con unos cuatro)."""
+    desde, hasta = str(hoy - datetime.timedelta(days=10)), str(hoy - datetime.timedelta(days=4))
+    celdas, faltan = {}, []
+    parametros = {'spatial-resolution': 'LOW', 'temporal-resolution': 'ENTIRE', 'group-by': 'FLAG',
+                  'datasets[0]': 'public-global-presence:latest', 'date-range': f'{desde},{hasta}', 'format': 'JSON'}
+    for nombre, caja in ZONAS_MAR.items():
+        try:
+            forma = rectangulo(*caja)
+            try:
+                j = pedir('4wings/report', parametros, {'geojson': forma})
+            except RuntimeError as e:
+                if ': 422 ' not in str(e):
+                    raise
+                j = pedir('4wings/report', parametros, {'geojson': json.dumps(forma)})
+            for entrada in j.get('entries', []):
+                for filas in entrada.values():
+                    for d in filas or []:
+                        k = (math.floor(d['lat'] * 2), math.floor(d['lon'] * 2))
+                        c = celdas.setdefault(k, {})
+                        b = d.get('flag') or ''
+                        c[b] = c.get(b, 0) + (d.get('hours') or 0)
+        except Exception as e:
+            print('presencia,', nombre, '->', e, file=sys.stderr)
+            faltan.append(nombre)
+    filas = []
+    for (la, lo), banderas in celdas.items():
+        total = sum(banderas.values())
+        if total >= 1:
+            primeras = sorted(banderas.items(), key=lambda b: -b[1])[:4]
+            filas.append([(la + .5) / 2, (lo + .5) / 2, round(total), [[b, round(h)] for b, h in primeras]])
+    return {'hora': int(time.time()), 'desde': desde, 'hasta': hasta, 'fuente': 'Global Fishing Watch (CC BY-NC 4.0)', 'celdas': filas, 'faltan': faltan}
+
+
 def main(salida):
     if not os.environ.get('GFW_TOKEN'):
         sys.exit('Falta el secreto GFW_TOKEN')
@@ -140,6 +186,11 @@ def main(salida):
         sys.exit('No llegó ningún dato: no se publica')     # queda la foto del día anterior
     with open(salida, 'w', encoding='utf-8') as f:
         json.dump(j, f, ensure_ascii=False, separators=(',', ':'))
+    mar = presencia(hoy)
+    if mar['celdas']:                       # va aparte: la pantalla que lo usa lo pide sola
+        with open(os.path.join(os.path.dirname(os.path.abspath(salida)), 'mar.json'), 'w', encoding='utf-8') as f:
+            json.dump(mar, f, ensure_ascii=False, separators=(',', ':'))
+    print(len(mar['celdas']), 'celdas con presencia por satélite y costa · faltan:', mar['faltan'])
     print(len(j['encuentros']), 'encuentros ·', len(j['merodeo']), 'merodeos ·', len(j['radar']), 'celdas de radar · faltan:', j['faltan'])
 
 

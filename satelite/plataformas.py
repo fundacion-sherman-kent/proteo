@@ -120,7 +120,8 @@ def main():
     vigentes = [p for p in todas.values() if sigue(p)]
     (salida / 'plataformas.json').write_text(json.dumps({
         'hecho': int(time.time()), 'hasta': fecha(hasta), 'vistas': len(vigentes), 'tipos': Counter(p.get('label') for p in vigentes),
-        'paises': Counter(p['iso'] for p in vigentes if p['iso']), 'nuevas': nuevas}, ensure_ascii=False), encoding='utf-8')
+        'paises': Counter(p['iso'] for p in vigentes if p['iso']), 'nuevas': nuevas,
+        'todas': [[round(p['lat'], 3), round(p['lon'], 3), p['iso'] or '', p.get('label') or ''] for p in vigentes]}, ensure_ascii=False), encoding='utf-8')
     print(len(todas), 'estructuras ·', len(vigentes), 'vigentes ·', len(nuevas), 'nuevas en doce meses · dato hasta', fecha(hasta))
     print('  nuevas por tipo', dict(Counter(f['tipo'] for f in nuevas)), '· por país', dict(Counter(f['iso'] for f in nuevas).most_common(8)))
 

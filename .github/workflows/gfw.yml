@@ -28,8 +28,9 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/vivo" && cd "$RUNNER_TEMP/vivo"
           cp ../gfw.json .
+          test -f ../mar.json && cp ../mar.json .
           git init -q -b vivo-gfw
           git config user.name fundacion-sherman-kent
           git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com
-          git add gfw.json && git commit -qm "gfw"
+          git add -- *.json && git commit -qm "gfw"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vivo-gfw

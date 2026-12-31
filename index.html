@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com;script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://gibs.earthdata.nasa.gov https://raw.githubusercontent.com; font-src data:; base-uri 'none'; form-action https://fundacionkent.org">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net;script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/ https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; style-src 'unsafe-inline'; img-src 'self' data: https://gibs.earthdata.nasa.gov https://raw.githubusercontent.com; font-src data:; base-uri 'none'; form-action https://fundacionkent.org">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00121E">
@@ -312,6 +312,50 @@ body:has(#panel.e-ajenos) .fuentes{display:none}
 @media (min-width:820px) and (max-height:760px){.e-cobertura .nota{font-size:10.5px}.e-cobertura .fuente{display:none}}
 @media (max-width:819px){.e-cobertura .datos-mar{display:block;font-size:10.5px;margin:2px 0 6px}.e-cobertura .fuente{display:none}.e-cobertura .nota{font-size:10.5px;line-height:1.35}.e-cobertura h1{font-size:24px}.e-cobertura .cifra b{font-size:34px}}
 @media (max-width:819px){.e-puertos .subt,.e-puertos .cercanos,.e-puertos .fuente{display:none}.e-puertos .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.e-puertos .chips>*{flex:0 0 auto}.e-puertos .nota{font-size:10.5px;line-height:1.35}}
+#panel select,#panel input,#panel label,#panel textarea{pointer-events:auto}
+#panel select[data-partepais]{font:700 13px Inter,sans-serif;color:#F9F9F7;background:#00121E;border:1px solid rgba(102,123,137,.75);border-radius:99px;padding:6px 10px;max-width:100%}
+#panel,#ficha,.zonas-d,.lec{scrollbar-width:thin;scrollbar-color:rgba(186,102,236,.55) transparent}
+#panel.alto{pointer-events:auto;overflow-y:auto}
+@media (min-width:820px){#panel.alto{max-height:calc(100vh - 190px)}}
+#panel button.enlace{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-shadow:inherit}
+#panel button.enlace:hover b{color:#BA66EC}
+.lec-corta{margin:0 0 8px;max-width:44ch}.lec-corta p{margin:0 0 6px;font-size:13px;line-height:1.4;color:#F9F9F7;border-left:3px solid #8C00E0;padding-left:9px}
+.lec h4{margin:12px 0 4px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#BA66EC}
+.lec-l{list-style:none;margin:0;padding:0}.lec-l li{border-bottom:1px solid rgba(198,198,197,.16)}
+.lec-l button,.lec-l span{display:block;width:100%;text-align:left;font:500 12px/1.4 Inter,sans-serif;color:#F9F9F7;background:none;border:0;padding:5px 0;pointer-events:auto}
+.lec-l button{cursor:pointer}.lec-l button::after{content:" ›";color:#BA66EC;font-weight:800}.lec-l button:hover{background:rgba(186,102,236,.16)}
+.lec-l b{font-weight:800}.lec-l small{display:block;color:#C6C6C5;font-size:11px}
+#ficha .lec{margin:0 16px 12px}#ficha .lec-t{font-size:13px;font-weight:700;line-height:1.4;margin:0 0 4px}#ficha .lec .cred{font-size:10.5px;color:#C6C6C5;margin:10px 0 0}#ficha .lec .que{margin:8px 0 0}
+#panel .lec{max-width:400px;pointer-events:auto}
+@media (min-width:820px){#panel.e-fichapais{max-height:calc(100vh - 190px);overflow-y:auto;pointer-events:auto}.e-fichapais h1{font-size:30px}.e-fichapais h1 em{display:inline}.e-fichapais .cifra b{font-size:40px}}
+@media (max-width:819px){#panel.alto,#panel.e-fichapais,#panel.e-parte{max-height:54vh;overflow-y:auto;pointer-events:auto}.lec-corta p{font-size:11.5px}.lec-l button,.lec-l span{font-size:11.5px}}
+@media (min-width:820px){#panel.e-cuanto{width:min(360px,32vw)}.e-cuanto h1{font-size:30px}.e-cuanto h1 em{display:inline}.e-cuanto .cifra{margin:0 0 6px}.e-cuanto .cifra b{font-size:46px}.e-cuanto .nota{display:none}}
+.rank{list-style:none;margin:4px 0 8px;padding:0 4px 0 0;max-width:360px;max-height:max(150px,calc(100vh - 470px));overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(186,102,236,.55) transparent}
+.rank button{display:grid;grid-template-columns:20px 20px 1fr auto;gap:7px;align-items:center;width:100%;text-align:left;font:500 12px Inter,sans-serif;color:#F9F9F7;background:none;border:0;border-bottom:1px solid rgba(198,198,197,.16);padding:4px 0;cursor:pointer}
+.rank button[aria-pressed=true],.rank button:hover{background:rgba(186,102,236,.18)}.rank i{font-style:normal;color:#9AAAB5;font-size:11px}.rank img{width:20px;height:15px;border-radius:2px}
+.rank u{display:block;height:3px;background:#8C00E0;border-radius:2px;margin-top:2px;text-decoration:none}.rank b{font-variant-numeric:tabular-nums}
+@media (max-width:819px){.rank{max-height:24vh}.e-cuanto .nota{display:none}.e-cuanto .lec-corta p{display:none}.e-cuanto .cifra b{font-size:34px}.e-cuanto h1{font-size:24px}}
+#rotulos span.sig{font-size:10px;font-weight:800;color:#F9F9F7}#rotulos span.valor.sig{font-size:10.5px}
+.lista-p{list-style:none;margin:0 0 8px;padding:0;max-width:390px;max-height:max(120px,calc(100vh - 560px));overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(186,102,236,.55) transparent}
+.lista-p button,.lista-p li>span{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:700 12px Inter,sans-serif;color:#F9F9F7;background:none;border:0;border-bottom:1px solid rgba(198,198,197,.16);padding:5px 0;cursor:pointer}
+.lista-p small{display:block;font-weight:500;color:#C6C6C5;font-size:11px}.lista-p em{font-style:normal;font-weight:500;color:#C6C6C5;white-space:nowrap;font-size:11px}
+@media (max-width:819px){.lista-p{max-height:18vh}}
+.otra{max-width:400px;pointer-events:auto}.otra ul{list-style:none;margin:0 0 6px;padding:0}.otra li button{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;font:500 12px Inter,sans-serif;color:#F9F9F7;background:none;border:0;border-bottom:1px solid rgba(198,198,197,.16);padding:3px 0;cursor:pointer}
+.otra li button[aria-pressed=false]{opacity:.4}.otra i{width:9px;height:9px;border-radius:99px}.otra small{display:block;color:#C6C6C5;font-size:10.5px}.otra .chips{margin:4px 0}.otra a{color:#BA66EC}
+.flecha{flex:0 0 auto;width:30px;height:30px;border-radius:99px;border:1px solid rgba(198,198,197,.4);background:rgba(0,18,30,.85);color:#fff;font:700 17px/1 Inter,sans-serif;cursor:pointer;pointer-events:auto}
+.flecha:disabled{opacity:.25;cursor:default}
+#indice{position:absolute;left:12px;right:12px;bottom:66px;z-index:8;max-width:920px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px 16px;padding:14px 18px;border-radius:18px;border:1px solid rgba(186,102,236,.45);background:rgba(7,19,30,.97);max-height:calc(100% - 150px);overflow-y:auto;pointer-events:auto}
+#indice[hidden]{display:none}#indice h4{margin:4px 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#BA66EC}
+#indice button{display:block;width:100%;text-align:left;font:600 12.5px Inter,sans-serif;color:#F9F9F7;background:none;border:0;border-radius:6px;padding:6px 4px;cursor:pointer}#indice button:hover,#indice button[aria-current]{background:rgba(186,102,236,.22)}
+@media (max-width:819px){#indice{grid-template-columns:1fr 1fr;left:8px;right:8px}.flecha{width:28px;height:28px}footer .flecha:not(.todas){width:24px}}
+#ir{position:absolute;right:14px;top:calc(36% - 44px);z-index:2;width:36px;height:36px;border-radius:99px;border:1px solid rgba(251,101,0,.75);background:rgba(0,18,30,.85);color:#fff;font:600 20px/1 Inter,sans-serif;cursor:pointer;pointer-events:auto}
+#ir-menu{position:absolute;right:58px;top:80px;z-index:9;width:300px;max-height:calc(100% - 170px);overflow-y:auto;padding:12px;border-radius:16px;border:1px solid rgba(186,102,236,.45);background:rgba(7,19,30,.97);pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(186,102,236,.55) transparent}
+#ir-menu[hidden]{display:none}#ir-menu input,#ir-menu select{box-sizing:border-box;width:100%;font:500 13px Inter,sans-serif;color:#F9F9F7;background:#00121E;border:1px solid rgba(102,123,137,.75);border-radius:10px;padding:8px 10px}
+#ir-menu h4{margin:10px 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#BA66EC}#ir-menu .ir-z{display:flex;flex-wrap:wrap;gap:5px}#ir-menu .chip{font-size:11px;padding:4px 9px;cursor:pointer}
+#ir-res button{display:block;width:100%;text-align:left;font:500 12px Inter,sans-serif;color:#F9F9F7;background:none;border:0;border-bottom:1px solid rgba(198,198,197,.16);padding:6px 2px;cursor:pointer}#ir-res button:hover{background:rgba(186,102,236,.18)}#ir-res small{display:block;color:#C6C6C5}
+#ir-menu .nota{font-size:10.5px;margin:8px 0 0}
+@media (max-width:819px){#ir{right:auto;left:12px;top:134px;width:34px;height:34px}#escenario:has(#ficha:not([hidden])) :is(#ir,.gf-boton){display:none}#panel{overflow-x:hidden}#ir-menu{left:10px;right:10px;width:auto;top:66px;max-height:70%}}
+@media (min-width:820px){#escenario:has(#ficha:not([hidden])) :is(#ir,#zoom,.gf-boton){right:304px}body:has(#analista:not([hidden])) :is(#ir,.gf-boton,.gf-caja){right:378px}body:has(#analista:not([hidden])) #ir-menu{right:422px}}
 </style>
 </head>
 <body>
@@ -1350,6 +1394,10 @@ function tocarRegion(k, px, py) {
   }
 }
 
+/* ---------- enganches entre pantallas: cada módulo anota acá cómo abrirse en un país, y la lectura llena lo demás ---------- */
+const IR_PAIS = {};
+let lecturaPais = () => '', lecturaHoja = () => '', lecturaParte = () => '', sumarAlrededor = () => {};
+
 /* ---------- señal en vivo (la agrega la plataforma a la portada de diseño) ----------
    Reemplaza la foto embebida por lo que Open Waters AIS tiene en el momento. Todo lo que llega es texto de terceros:
    la portada lo escribe escapado. Va encerrado para no chocar con los nombres de la portada. */
@@ -1684,6 +1732,7 @@ function fichaSitio(s) {
   const lista = [...s.cerca].sort((a, b) => (b.e === 2) - (a.e === 2) || (b.g === 'estado') - (a.g === 'estado')).slice(0, 8);
   abrirFicha(`<p class="tipo">${TIPOS[s.t][1]}<\/p><h3>${banderaDe(s.pais)}${esc(nombreSitio(s))}<\/h3><dl>${filas.map(([k, v]) => `<dt>${esc(k)}<\/dt><dd>${esc(v)}<\/dd>`).join('')}<\/dl>${lista.length ? `<p class="que">Barcos cerca ahora:<br>${lista.map(b => `<button type="button" class="chip" data-m="${Number(b.mmsi)}">${esc(b.n)}<\/button>`).join(' ')}<\/p>` : ''}`);
   ficha.querySelectorAll('[data-m]').forEach(el => el.onclick = () => { const b = BARCOS.find(b => b.mmsi === +el.dataset.m); if (b) fichaBarco(b); });
+  sumarAlrededor(s.lon, s.lat, {iso: s.pais});
 }
 
 /* ---------- enganche con la portada ---------- */
@@ -1717,6 +1766,7 @@ const chispasBase = pintarChispas;
 pintarChispas = () => { chispasBase(); if (ESCENAS[actual].k === 'puertos') dibujar(); };
 
 CAPAS[4][1] = 'Pasos y puertos principales. El detalle de puertos y astilleros está en la pantalla Puertos; infraestructura y recursos todavía no tienen datos.';
+IR_PAIS.puertos = i => { pais = i; };
 })();
 
 /* ---------- bases militares (la agrega la plataforma) ----------
@@ -1785,6 +1835,7 @@ function fichaBase_(b) {
     ['Coordenadas', coordenadas(b.lat, b.lon)], [`Barcos con señal a menos de ${radio} km`, miles(cerca.length)], ...(estado.length ? [['De un Estado', miles(estado.length)]] : []), ['Fuente', `OpenStreetMap, ${b.el}`]];
   abrirFicha(`<p class="tipo">${TIPOS[b.t][1]}<\/p><h3>${banderaDe(b.pais)}${esc(nombreBase(b))}<\/h3><dl>${filas.map(([k, v]) => `<dt>${esc(k)}<\/dt><dd>${esc(v)}<\/dd>`).join('')}<\/dl>${estado.length ? `<p class="que">De un Estado, cerca:<br>${estado.slice(0, 8).map(x => `<button type="button" class="chip" data-m="${Number(x.mmsi)}">${esc(x.n)}<\/button>`).join(' ')}<\/p>` : ''}`);
   ficha.querySelectorAll('[data-m]').forEach(el => el.onclick = () => { const x = BARCOS.find(x => x.mmsi === +el.dataset.m); if (x) fichaBarco(x); });
+  sumarAlrededor(b.lon, b.lat, {iso: b.pais});
 }
 
 /* ---------- enganche con la portada ---------- */
@@ -1809,6 +1860,7 @@ tocarRegion = (k, px, py) => {
 };
 const chispasBase = pintarChispas;
 pintarChispas = () => { chispasBase(); if (ESCENAS[actual].k === 'bases') dibujar(); };
+IR_PAIS.bases = i => { pais = i; ver = null; };
 })();
 
 /* ---------- comercio de origen a destino, dentro de Flujos (lo agrega la plataforma) ----------
@@ -1985,6 +2037,7 @@ function fichaIncidente(i, juntos) {
   const otros = juntos.filter(o => o !== i).sort((a, b) => b.fecha.localeCompare(a.fecha));
   abrirFicha(`<p class="tipo">Incidente en el mar<\/p><h3 class="chico">${esc(i.lugar || 'Lugar sin describir')}<\/h3><dl>${filas.map(([k, v]) => `<dt>${esc(k)}<\/dt><dd>${esc(v)}<\/dd>`).join('')}<\/dl>${i.url ? `<p class="que"><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">Ver la fuente ↗<\/a><\/p>` : ''}${otros.length ? `<p class="que">En el mismo lugar del mapa hay ${miles(otros.length)} más:<br>${otros.slice(0, 8).map(o => `<button type="button" class="chip" data-inc="${INC.indexOf(o)}">${fechaCorta(o.fecha)}<\/button>`).join(' ')}<\/p>` : ''}<p class="que">El lugar va como lo escribió la OIM, en inglés.<\/p>`);
   ficha.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => fichaIncidente(INC[+b.dataset.inc], juntos));
+  sumarAlrededor(i.lon, i.lat);
 }
 
 /* ---------- piratería y robos a barcos ----------
@@ -2083,6 +2136,7 @@ function fichaAtaque(a, juntos) {
   if (a.hito) abrirFicha(`<p class="tipo">Hito · piratería o robo a un barco<\/p><h3 class="chico">${esc(a.lugar)}<\/h3><dl>${[['Fecha', fechaCorta(a.fecha)], ['País', a.pais], ['Coordenadas', coord(a.lat, a.lon)], ['Posición', a.precision], ['Fuente', a.fuente]].map(([k, v]) => `<dt>${esc(k)}<\/dt><dd>${esc(v)}<\/dd>`).join('')}<\/dl><p class="que">${esc(a.resumen)}<\/p>${/^https:/.test(a.url) ? `<p class="que"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Leer la fuente ↗<\/a><\/p>` : ''}${mas}`);
   else abrirFicha(`<p class="tipo">Ataque o robo a un barco<\/p><h3 class="chico">${esc(a.victima || 'Barco sin describir')}<\/h3><dl>${[['Fecha', fechaCorta(a.fecha)], ['Quién atacó', AGRESOR[a.agresor] || a.agresor || 'Sin dato'], ['Coordenadas', coord(a.lat, a.lon)], ['Referencia NGA', a.ref || 'Sin dato']].map(([k, v]) => `<dt>${esc(k)}<\/dt><dd>${esc(v)}<\/dd>`).join('')}<\/dl><p class="que">${esc(a.texto.slice(0, 600))}${a.texto.length > 600 ? '…' : ''}<\/p><p class="que">El relato va como lo publicó la NGA, en inglés.<\/p>${mas}`);
   ficha.querySelectorAll('[data-ata]').forEach(b => b.onclick = () => fichaAtaque(lista[+b.dataset.ata], juntos));
+  sumarAlrededor(a.lon, a.lat);
 }
 
 /* ---------- la pantalla ---------- */
@@ -2384,7 +2438,7 @@ function textoCob() {
   <p class="cifra"><b data-c="${pct(t.lejos, t.total)}">0<\/b><small>de cada 100 partes de ${paisC ? `las 200 millas de ${esc(D.nombres[paisC])}` : 'las aguas de 200 millas'} no se oyen desde la costa<\/small><\/p>
   <ul class="datos-mar clave-cob"><li><span><i style="background:#667B89"><\/i>Lejos de tierra, sin señal<\/span><b>${pct(t.lejos, t.total)} %<\/b><\/li><li><span><i style="background:#FB6500"><\/i>Cerca de la costa, sin barcos ahora<\/span><b>${pct(t.callada, t.total)} %<\/b><\/li><li><span><i style="background:#F9F9F7"><\/i>Con barcos que se oyen<\/span><b>${pct(t.oye, t.total)} %<\/b><\/li><\/ul>
   <p><select data-cobpais aria-label="Elegir país"><option value="">Toda la región<\/option>${[...lista].sort((a, b) => D.nombres[a[0]].localeCompare(D.nombres[b[0]], 'es')).map(([i, p]) => `<option value="${i}"${i === paisC ? ' selected' : ''}>${esc(D.nombres[i])}: ${pct(p.lejos, p.total)} % lejos y sin señal<\/option>`).join('')}<\/select><\/p>
-  <p class="nota">Una antena en tierra oye, como mucho, hasta unas 50 millas. Más allá hace falta satélite, que Proteo todavía no tiene. En naranja no se puede saber si falta una antena o si no hay barcos.<\/p>
+  <p class="nota">Una antena en tierra oye, como mucho, hasta unas 50 millas. Más allá hace falta satélite: lo que se ve por esa vía se lista arriba, con su fecha. En naranja no se puede saber si falta una antena o si no hay barcos.<\/p>
   <p class="fuente">Cuenta propia sobre la señal del momento, en celdas de medio grado. Es una aproximación.<\/p>`;
 }
 function tocarCob(px, py) {
@@ -2405,6 +2459,7 @@ enlazar = () => {
 };
 const tocarAntes = tocarRegion;
 tocarRegion = (k, px, py) => k === 'cobertura' ? tocarCob(px, py) : tocarAntes(k, px, py);
+IR_PAIS.cobertura = i => { paisC = i; };
 })();
 /* ---------- alertas en el mar (lo agrega la plataforma) ----------
    Cuatro señales que piden atención: avisos a navegantes con alcance de seguridad (solo los datos, en palabras
@@ -2532,6 +2587,7 @@ function texto() {
   <p class="fuente">Manchas: SkyTruth Cerulean (CC BY-SA 4.0). Boyas: OceanOPS. Aviones: adsb.lol (ODbL). Avisos: servicios hidrográficos, con enlace en cada ficha.<\/p>`;
 }
 function fichaDe(a) {
+  queueMicrotask(() => sumarAlrededor(a.lon, a.lat));
   if (a.t === 'aviso') abrirFicha(`<p class="tipo">Aviso a navegantes · ${esc(a.categoria)}<\/p><h3 class="chico">${esc(a.resumen)}<\/h3>${fichaFilas([['Emitió', a.emisor], ['Número', a.numero || 'Sin dato'], ['Fecha', fechaC(a.emitido)], ['Vale hasta', a.vence ? fechaC(a.vence) : 'No lo dice'], ['Centro aproximado', coord(a.lat, a.lon)], ['Radio', a.radio_nm ? `${miles(a.radio_nm)} millas náuticas` : 'Sin dato'], ['Aguas', paisN(a.pais)]])}${enlaceFuera(a.url, 'Leer el aviso original')}<p class="que">El resumen es propio. Para navegar vale solo el original.<\/p>`);
   else if (a.t === 'mancha') abrirFicha(`<p class="tipo">Mancha en el agua<\/p><h3 class="chico">${a.km2.toFixed(1).replace('.', ',')} km² · ${esc(paisN(a.pais))}<\/h3>${fichaFilas([['Vista por satélite', fechaH(a.fecha)], ['Coordenadas', coord(a.lat, a.lon)], ['Seguridad del programa', `${Math.round(a.seguro * 100)} %`], ['Qué puede ser', 'Riesgo ambiental; también descarga, pérdida o trasbordo de combustible'], ['Fuente', 'SkyTruth Cerulean']])}${enlaceFuera('https://cerulean.skytruth.org/', 'Revisarla en Cerulean')}<p class="que">Detección automática sin revisión humana. No prueba quién la dejó ni que sea hidrocarburo.<\/p>`);
   else if (a.t === 'avion') abrirFicha(`<p class="tipo">Avión militar sobre el mar<\/p><h3 class="chico">${esc(a.vuelo || a.matricula || a.hex)}<\/h3>${fichaFilas([['Modelo', a.tipo || 'Sin dato'], ['Matrícula', a.matricula || 'Sin dato'], ['Identificador', a.hex], ['Altura', typeof a.altura === 'number' ? `${miles(a.altura)} pies` : 'Sin dato'], ['Velocidad', a.nudos ? `${Math.round(a.nudos)} nudos` : 'Sin dato'], ['Coordenadas', coord(a.lat, a.lon)], ['Aguas', paisN(a.pais)], ['Visto', fechaH(a.fecha)]])}<p class="que">Es la última foto recibida, no la posición de este instante.<\/p>`);
@@ -2561,6 +2617,10 @@ tocarRegion = (k, px, py) => {
 };
 const chispasBase = pintarChispas;
 pintarChispas = () => { chispasBase(); if (ESCENAS[actual].k === 'alertas') dibujar(); };
+IR_PAIS.alertas = i => { pais = i; clase = null; };
+window.proteoAlertas = () => PEDIDOS;
+window.pedirAviones = () => pedir('avion');
+window.pedirBoyas = () => pedir('boya');
 })();
 
 /* ---------- flotas marcadas, cada una con su haz de luz (lo agrega la plataforma) ----------
@@ -2793,6 +2853,7 @@ tocarRegion = (k, px, py) => {
 };
 const chispasBase = pintarChispas;
 pintarChispas = () => { chispasBase(); if (ESCENAS[actual].k === 'vigilancia') dibujar(); };
+IR_PAIS.vigilancia = i => { pais = i; };
 })();
 /* ---------- puertos con operador, dueño, obra o préstamo de fuera de América (lo agrega la plataforma) ----------
    Datos: datos/puertos-extra.json, relevados de fuentes abiertas el 30/12/2026. Una fila por actor y terminal; acá se juntan por puerto.
@@ -2802,8 +2863,9 @@ if (!D.puertosExtra) return;
 const GRUPOS = [['china', 'China y Hong Kong', '#FB6500', C.naranja, c => c === 'CN' || c === 'HK'], ['rusia', 'Rusia e Irán', '#FFFFFF', C.blanco, c => c === 'RU' || c === 'IR'], ['resto', 'Europa, Golfo y resto de Asia', '#BA66EC', C.claro, () => true]];
 const grupoDe = c => GRUPOS.findIndex(g => g[4](c));
 const HAY = new Set(['operativo', 'en obra', 'en disputa']);          // lo demás es anuncio o algo que ya no va
-const actorPais = c => c === 'HK' ? 'Hong Kong' : (DE.of(c) || c);
-const nombre = c => D.nombres[c] || DE.of(c) || c;
+const region = c => { try { return DE.of(c) || c; } catch { return c || 'sin dato'; } };
+const actorPais = c => c === 'HK' ? 'Hong Kong' : region(c);
+const nombre = c => D.nombres[c] || region(c);
 const coord = (lat, lon) => `${Math.abs(lat).toFixed(2).replace('.', ',')}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(2).replace('.', ',')}° ${lon < 0 ? 'O' : 'E'}`;
 const PUERTOS = Object.values(D.puertosExtra.reduce((m, f) => {
   if (f.estado === 'cancelado') return m;
@@ -2814,8 +2876,13 @@ const PUERTOS = Object.values(D.puertosExtra.reduce((m, f) => {
   const hay = p.filas.filter(f => HAY.has(f.estado)), base = hay.length ? hay : p.filas, [x, y] = WL(p.lon, p.lat);
   return {...p, i, x, y, hay: hay.length > 0, g: Math.min(...base.map(f => grupoDe(f.pais_actor)))};
 });
-let ver = null;
-const visibles = () => PUERTOS.filter(p => ver === null || p.filas.some(f => (f.estado !== 'cancelado') && grupoDe(f.pais_actor) === ver));
+let ver = null, solo = null;
+const visibles = () => PUERTOS.filter(p => (solo === null || p.pais === solo) && (ver === null || p.filas.some(f => (f.estado !== 'cancelado') && grupoDe(f.pais_actor) === ver)));
+/* con un filtro puesto se nombran los puertos que quedan; sin filtro, cuatro de referencia */
+const FIJOS = ['Chancay', 'Paranaguá', 'Balboa', 'Kingston'];
+const nombrados = () => ver === null && solo === null ? PUERTOS.filter(p => FIJOS.some(n => p.puerto.includes(n))).slice(0, 4) : [...visibles()].sort((a, b) => b.hay - a.hay || b.filas.length - a.filas.length).slice(0, movil() ? 4 : 9);
+const corto = p => p.puerto.split(/[(,\/]/)[0].trim();
+const actores = p => [...new Set(p.filas.filter(f => f.estado !== 'cancelado' && (ver === null || grupoDe(f.pais_actor) === ver)).map(f => actorPais(f.pais_actor)))].join(', ');
 const color = p => GRUPOS[ver ?? p.g][2];
 
 function cam() {
@@ -2847,13 +2914,15 @@ function dibujar() {
   ctx2.globalAlpha = 1;
 }
 function texto() {
-  const lista = visibles(), con = lista.filter(p => p.hay).length, solo = lista.length - con;
+  const lista = visibles(), con = lista.filter(p => p.hay).length, anunciados = lista.length - con;
   const porPais = Object.entries(lista.filter(p => p.hay).reduce((m, p) => ((m[p.pais] = (m[p.pais] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const china = PUERTOS.filter(p => p.hay && p.filas.some(f => HAY.has(f.estado) && grupoDe(f.pais_actor) === 0)).length;
   return `<p class="kicker">Quién opera, financia o construye<\/p>${titulo('Puertos <em>de afuera<\/em>')}
-  <p class="cifra"><b data-c="${con}">0<\/b><small>puertos con un actor de fuera de América hoy${ver === null ? `; en ${miles(china)} hay uno de China o Hong Kong` : ` · ${GRUPOS[ver][1]}`}${solo ? `. Otros ${miles(solo)} solo tienen anuncios` : ''}<\/small><\/p>
+  <p class="cifra"><b data-c="${con}">0<\/b><small>puertos con un actor de fuera de América hoy${ver === null ? `; en ${miles(china)} hay uno de China o Hong Kong` : ` · ${GRUPOS[ver][1]}`}${anunciados ? `. Otros ${miles(anunciados)} solo tienen anuncios` : ''}<\/small><\/p>
   <div class="chips">${GRUPOS.map(([, n, c], i) => chip('ajeno', i, `${n} <em>${miles(PUERTOS.filter(p => p.filas.some(f => grupoDe(f.pais_actor) === i)).length)}<\/em>`, ver === i, punto(c))).join('')}<\/div>
-  <ul class="datos-mar">${porPais.map(([p, n]) => `<li><span>${esc(nombre(p))}<\/span><b>${miles(n)}<\/b><\/li>`).join('')}<\/ul>
+  ${solo !== null ? `<div class="chips">${chip('ajsolo', '', `${esc(nombre(solo))} <em>×<\/em>`, true)}<\/div>` : ''}
+  ${ver === null && solo === null ? `<ul class="datos-mar">${porPais.map(([p, n]) => `<li><span>${esc(nombre(p))}<\/span><b>${miles(n)}<\/b><\/li>`).join('')}<\/ul>`
+    : `<ul class="lista-p">${[...lista].sort((a, b) => b.hay - a.hay || a.pais.localeCompare(b.pais)).map(p => `<li><button type="button" data-puerto="${p.i}"><span>${esc(p.puerto)}<small>${esc(nombre(p.pais))} · ${esc(actores(p))}<\/small><\/span><em>${p.hay ? 'en marcha' : 'anunciado'}<\/em><\/button><\/li>`).join('') || '<li><span>No hay puertos con ese filtro.<\/span><\/li>'}<\/ul>`}
   <p class="nota">Toque un puerto: quién está, con qué parte y la fuente. Relleno: en operación, obra o disputa. Hueco: anunciado. No incluye actores de Estados Unidos ni Canadá.<\/p>
   <p class="fuente">Relevamiento de fuentes abiertas del 30/12/2026; muchas filas tienen una sola fuente y puede faltar alguno. Ubicación aproximada.<\/p>`;
 }
@@ -2861,14 +2930,18 @@ const liga = (u, t) => /^https?:\/\//.test(u || '') ? `<a href="${esc(u)}" targe
 function fichaPuerto(p) {
   abrirFicha(`<p class="tipo">${p.hay ? 'Puerto con actor de fuera de América' : 'Anuncio sin obra ni operación'}<\/p><h3 class="chico">${esc(p.puerto)}<\/h3><p class="que">${esc(nombre(p.pais))} · ${esc(coord(p.lat, p.lon))}<\/p>
   ${p.filas.map(f => `<p class="que"><strong>${esc(f.actor)}<\/strong> (${esc(actorPais(f.pais_actor))})<br>${esc([f.terminal, f.relacion === 'participacion' ? 'participación' : f.relacion, f.participacion, f.estado, f.desde ? `desde ${String(f.desde).slice(0, 4)}` : ''].filter(Boolean).join(' · '))}${f.nota ? `<br>${esc(f.nota)}` : ''}<br>${liga(f.fuente, 'Fuente')}${f.fuente2 ? ` · ${liga(f.fuente2, 'Segunda fuente')}` : ' · una sola fuente'}<\/p>`).join('')}`);
+  sumarAlrededor(p.lon, p.lat, {iso: p.pais});
 }
 ESCENAS.splice(ESCENAS.findIndex(e => e.k === 'puertos') + 1, 0, {k: 'ajenos', nombre: 'Puertos de afuera', dur: 12000, cam, forma, texto,
   marcas: () => visibles().map(p => [p.x, p.y, p.puerto]),
-  rotulos: () => [['Chancay', -77.27, -11.57], ['Paranaguá', -48.5, -25.5], ['Balboa', -79.57, 8.95], ['Kingston', -76.8, 17.98]].map(([n, lo, la]) => [n, ...WL(lo, la), 8])});
+  rotulos: () => nombrados().map(p => [`${corto(p)}${p.hay ? '' : ' (anunciado)'}`, p.x, p.y, altura(p) + 26 * Math.max(.12, cam().ancho / 900)])});
+IR_PAIS.ajenos = i => { solo = i; ver = null; };
 const enlazarBase = enlazar;
 enlazar = () => {
   enlazarBase();
-  panel.querySelectorAll('[data-ajeno]').forEach(b => b.onclick = () => { detener(); ver = ver === +b.dataset.ajeno ? null : +b.dataset.ajeno; rehacer(900); });
+  panel.querySelectorAll('[data-ajeno]').forEach(b => b.onclick = () => { detener(); ver = ver === +b.dataset.ajeno ? null : +b.dataset.ajeno; ficha.hidden = true; rehacer(900); });
+  panel.querySelectorAll('[data-ajsolo]').forEach(b => b.onclick = () => { detener(); solo = null; rehacer(900); });
+  panel.querySelectorAll('[data-puerto]').forEach(b => b.onclick = () => { detener(); fichaPuerto(PUERTOS[+b.dataset.puerto]); });
 };
 const tocarBase = tocarRegion;
 tocarRegion = (k, px, py) => {
@@ -2913,7 +2986,8 @@ function textoF() {
   <p><select data-fichapais aria-label="Elegir país">${CON_FICHA.map(i => `<option value="${i}"${i === paisF ? ' selected' : ''}>${esc(D.nombres[i])}<\/option>`).join('')}<\/select><\/p>
   <p class="cifra"><b data-c="${l.length}">0<\/b><small>barcos con señal ahora en sus aguas; ${miles(extra)} de banderas de fuera de América<\/small><\/p>
   <div class="chips">${chip('verhoja', '1', 'Ver la ficha y guardarla', false)}<\/div>
-  <p class="nota">Reúne sus aguas, la señal del momento, los medios para protegerlas, puertos, bases y hechos. Se puede guardar como PDF.<\/p>`;
+  ${lecturaPais(paisF)}
+  <p class="nota">La ficha completa suma clases y banderas, medios, puertos, bases, hechos y fuentes, y se guarda como PDF.<\/p>`;
 }
 /* ---------- la hoja ---------- */
 const hoja = document.createElement('section');
@@ -2945,6 +3019,7 @@ function armarHoja() {
   <h2>Presencia de fuera de América<\/h2>
   ${tabla(['Nombre', 'MMSI', 'Bandera', 'Clase'], extra.slice(0, 40).map(b => [esc(b.n), String(Number(b.mmsi)), esc(b.bandera), claseDe(b)?.[1] || 'Sin dato']))}${extra.length > 40 ? `<p>Se muestran 40 de ${miles(extra.length)}.<\/p>` : ''}
   <p>La bandera no dice quién es el dueño ni quién opera el barco.<\/p>`}
+  ${lecturaHoja(i)}
   ${seccionesLegales(i, tabla)}
   <h2>Medios para proteger esas aguas<\/h2>
   <p>${esc((medios.instituciones || []).join(' · ')) || 'Sin dato.'}<\/p>
@@ -2979,6 +3054,7 @@ fichaMar = iso => {
   ficha.querySelector('[data-hojade]').onclick = () => { detener(); paisF = iso; armarHoja(); };
 };
 ESCENAS.splice(ESCENAS.findIndex(e => e.k === 'comparar') + 1, 0, {k: 'fichapais', nombre: 'Ficha por país', dur: 11000, cam: camF, forma: formaF, texto: textoF, rotulos: () => []});
+IR_PAIS.fichapais = i => { if (CON_FICHA.includes(i)) paisF = i; };
 const enlazarF = enlazar;
 enlazar = () => {
   enlazarF();
@@ -3174,11 +3250,12 @@ function textoP() {
   const lista = p
     ? `<ul class="datos-mar"><li><span>Con señal ahora<\/span><b>${miles(p.ahora.total)}<\/b><\/li><li><span>China · Rusia · Irán<\/span><b>${miles(p.ahora.china)} · ${miles(p.ahora.rusia)} · ${miles(p.ahora.iran)}<\/b><\/li><\/ul>
        ${p.cambios.length ? p.cambios.map(c => `<p class="que">${esc(c)}<\/p>`).join('') : '<p class="nota">Sin novedades respecto de las reglas del parte.<\/p>'}`
-    : con.slice(0, innerWidth < 820 ? 2 : 4).map(x => `<p class="que"><b>${esc(x.nombre)}:<\/b> ${esc(x.cambios[0])}<\/p>`).join('');
+    : con.map(x => `<p class="que"><button type="button" class="enlace" data-lir="parte" data-lpais="${x.iso}"><b>${esc(x.nombre)}:<\/b> ${esc(x.cambios[0])}<\/button><\/p>`).join('');
   const apre = parte.apreciacion?.texto && Date.now() - Date.parse(parte.apreciacion.fecha) < 10 * 864e5 ? `<p class="que"><b>Apreciación de la semana:<\/b> ${esc(parte.apreciacion.texto)}<\/p>` : '';
   return `${cabeza}<p><select data-partepais aria-label="Elegir país"><option value="">Toda la región<\/option>${[...parte.paises].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(x => `<option value="${x.iso}"${x.iso === paisP ? ' selected' : ''}>${esc(x.nombre)}<\/option>`).join('')}<\/select><\/p>
   ${p ? '' : `<p class="cifra"><b data-c="${con.length}">0<\/b><small>países con novedades en sus aguas<\/small><\/p>`}
   ${apre}${lista}
+  ${lecturaParte(paisP)}
   <div class="chips">${chip('partehoja', '1', 'Parte completo', false)}${chip('partecorreo', '1', 'Recibirlo por correo', false)}<\/div>
   ${base}<p class="nota">Cuenta lo que emite señal y lo que informan las fuentes. No concluye.${parte.faltan.length ? ` Esta vez no llegó: ${esc(parte.faltan.join(', '))}.` : ''}<\/p>`;
 }
@@ -3199,6 +3276,9 @@ enlazar = () => {
   panel.querySelectorAll('[data-partecorreo]').forEach(b => b.onclick = () => { detener(); location.hash = ''; location.hash = '#correo'; });
   panel.querySelectorAll('[data-partehoja]').forEach(b => b.onclick = () => { detener(); window.open(`parte.html${paisP ? '#' + paisP : ''}`, '_blank', 'noopener'); });
 };
+IR_PAIS.parte = i => { paisP = i; };
+window.proteoParte = () => parte;
+window.pedirParte = pedirParte;
 })();
 /* ---------- desde el satélite, y las compras que conviene mirar (lo agrega la plataforma) ----------
    Lo arma satelite/mirar.py y satelite/compras.py una vez por semana. La máquina marca dónde se ve distinto y qué se
@@ -3246,6 +3326,7 @@ function tocarS(px, py) {
   let mejor = null, d = 18;
   marcas().forEach(h => { const [x, y] = M.proyectar(h.x, h.y, 2), q = Math.hypot(x - px, y - py); if (q < d) { d = q; mejor = h; } });
   if (!mejor) { ficha.hidden = true; return; }
+  queueMicrotask(() => sumarAlrededor(mejor.lon, mejor.lat));
   if (mejor.clase === 'claro') return abrirFicha(`<p class="tipo">claro nuevo junto al agua · ${String(mejor.ha).replace('.', ',')} ha<\/p><p class="que">${esc(mejor.zona)}<\/p>
     ${par({...mejor, nombre: mejor.zona, antes: claros.anterior[1], despues: claros.reciente[1]})}
     <p class="nota">${mejor.lat.toFixed(4)}, ${mejor.lon.toFixed(4)}. Donde había vegetación hay suelo desnudo. No prueba que haya un puerto ni nada ilegal. Contiene datos Copernicus Sentinel modificados.<\/p>`);
@@ -3262,6 +3343,8 @@ enlazar = () => {
   enlazarS();
   panel.querySelectorAll('[data-sathoja]').forEach(b => b.onclick = () => { detener(); window.open('satelite.html', '_blank', 'noopener'); });
 };
+window.proteoSat = () => ({sat, compras, mar});
+window.pedirSat = pedirSat;
 })();
 /* ---------- cruces y lecturas (lo agrega la plataforma) ----------
    Proteo no solo muestra fuentes: las cruza con reglas fijas y escritas. Cada cruce dice qué coincide, qué puede
@@ -3372,7 +3455,8 @@ const BANDERAS3 = {CHN: 'China', HKG: 'Hong Kong', MAC: 'Macao', TWN: 'Taiwán',
 const vigilada = v => ['CHN', 'HKG', 'MAC', 'RUS', 'IRN'].includes(v[1]);
 const sancionadoG = v => !!v[2] && sancionado({mmsi: v[2]});
 const nombreG = v => `${v[0] || 'Sin nombre'} (${v[1] ? BANDERAS3[v[1]] || D.nombres[v[1]] || v[1] : 'bandera sin dato'}, ${{carrier: 'frigorífico de carga', fishing: 'pesquero', bunker: 'abastecedor', support: 'apoyo'}[String(v[3]).toLowerCase()] || 'tipo sin dato'})`;
-const dia = f => `${f.slice(8, 10)}/${f.slice(5, 7)}`;
+const dia = f => `${f.slice(8, 10)}/${f.slice(5, 7)}${f.slice(0, 4) !== String(new Date().getFullYear()) ? '/' + f.slice(0, 4) : ''}`;
+  const duracion = h => h > 48 ? `${Math.round(h / 24)} días` : `${h} horas`;
 const SOBERANAS = D.zonas.filter(z => z.t === 'zee' || z.t === 'ocupada').map(z => [z.iso, new Path2D(z.d)]);
 const aguasDe = (lon, lat) => { const [x, y] = WL(lon, lat); return SOBERANAS.find(([, s]) => lienzo.isPointInPath(s, x + 470, 470 - y))?.[0] || null; };
 const ahoraEnSenal = vs => BARCOS.filter(b => vs.some(v => v[2] && String(b.mmsi) === v[2]));
@@ -3492,8 +3576,10 @@ function calcular() {
       'Ver si el trasbordo estaba autorizado y a qué puerto fue cada uno después.', ahoraEnSenal([a, b]), `${a[2]}-${b[2]}-${inicio}`));
   });
   (gfw?.merodeo || []).forEach(([lat, lon, inicio, horas, v]) => {
-    const san = sancionadoG(v);
-    r.push(cruce('merodeo', san ? 'alta' : vigilada(v) ? 'media' : 'baja', lon, lat, aguasDe(lon, lat), `${v[0] || 'Sin nombre'}: ${horas} horas dando vueltas en mar abierto desde el ${dia(inicio)}`,
+    const san = sancionadoG(v), larga = horas > 720;
+    /* más de un mes en el mismo sitio: casi siempre es una plataforma o un depósito flotante, no un barco que merodea */
+    if (larga && !san) return;
+    r.push(cruce('merodeo', san ? 'alta' : vigilada(v) ? 'media' : 'baja', lon, lat, aguasDe(lon, lat), `${v[0] || 'Sin nombre'}: ${duracion(horas)} ${larga ? 'sin salir del lugar' : 'dando vueltas'} en mar abierto, desde el ${dia(inicio)}`,
       [`Registrado por Global Fishing Watch, a más de 50 km de la costa`, nombreG(v), ...(san ? ['Figura en una lista de sanciones (coincide solo por número MMSI)'] : [])],
       'Espera de otro barco para un trasbordo, o trabajo en el lugar.', 'No prueba que se haya encontrado con nadie. Puede ser mal tiempo, avería o espera de órdenes.',
       'Ver qué barcos pasaron cerca esos días y adónde fue después.', ahoraEnSenal([v]), `${v[2]}-${inicio}`));
@@ -3605,6 +3691,7 @@ function fichaCruce(c, juntos) {
   <p class="que"><b>Apreciación del analista<\/b><br><textarea id="cru-nota" rows="3" maxlength="1500" placeholder="Escriba su lectura. Se guarda solo en este equipo y sale en la descarga." style="width:100%;box-sizing:border-box;background:#00121E;color:#fff;border:1px solid #4a5d6b;border-radius:8px;padding:8px;font:inherit">${esc(n?.texto || '')}<\/textarea><\/p>
   ${otros.length ? `<p class="que">Hay ${miles(otros.length)} más en el mismo lugar:<br>${otros.slice(0, 6).map((o, i) => `<button type="button" class="chip" data-cruotro="${i}">${esc(REGLAS[o.r][1])}<\/button>`).join(' ')}<\/p>` : ''}`);
   ficha.querySelector('#cru-nota').oninput = ev => anotar(c.id, ev.target.value);
+  sumarAlrededor(c.lon, c.lat, {iso: c.pais, cruce: c.id});
   ficha.querySelectorAll('[data-crubarco]').forEach(b => b.onclick = () => fichaBarco(c.barcos[+b.dataset.crubarco]));
   ficha.querySelectorAll('[data-cruotro]').forEach(b => b.onclick = () => fichaCruce(otros[+b.dataset.cruotro], juntos));
 }
@@ -3651,6 +3738,9 @@ tocarRegion = (k, px, py) => {
 };
 const chispasBase = pintarChispas;
 pintarChispas = () => { chispasBase(); if (enPantallaCruces()) dibujar(); };
+IR_PAIS.cruces = i => { pais = i; regla = null; };
+window.pedirCruces = () => { pedirPasos(); pedirGFW(); window.pedirManchas?.(); };
+window.proteoGFW = () => gfw;
 })();
 
 /* ---------- las 200 millas de cada país (lo agrega la plataforma a la pantalla Milla 200) ----------
@@ -3852,6 +3942,7 @@ enlazar = () => {
   panel.querySelectorAll('select[data-milla]').forEach(s => s.onchange = () => { detener(); paisM = s.value; rehacer(1500); });
   panel.querySelectorAll('[data-noche]').forEach(el => el.onclick = () => { detener(); noche = el.dataset.noche; rehacer(900); });
 };
+IR_PAIS.milla = i => { if (PAISES_M.includes(i)) paisM = i; };
 })();
 
 /* ---------- ficha completa de cada barco (la agrega la plataforma) ----------
@@ -3944,7 +4035,7 @@ pintarChispas = () => {
 /* lo que usa la mesa del analista */
 let enfocar = () => {}, zoomActual = () => ({z: 1});
 (() => {
-const CON_ZOOM = ['quien', 'trafico', 'puertos', 'bases', 'flujos', 'milla', 'vigilancia', 'incidentes', 'cables', 'antartida', 'alertas', 'cruces', 'extra', 'disputas'], MAXIMO = 60;
+const CON_ZOOM = ['quien', 'trafico', 'puertos', 'bases', 'flujos', 'milla', 'vigilancia', 'incidentes', 'cables', 'antartida', 'alertas', 'cruces', 'extra', 'disputas', 'parte', 'cobertura', 'satelite', 'ajenos', 'fichapais', 'semana'], MAXIMO = 60;
 let Z = 1, PX = 0, PY = 0, espera = 0;
 const puede = () => actual >= 0 && CON_ZOOM.includes(ESCENAS[actual].k);
 const arriba = () => $('#escenario').getBoundingClientRect().top;
@@ -3983,12 +4074,13 @@ $('#escenario').append(caja_, lectura);
 const ver = () => { caja_.hidden = !puede(); lectura.hidden = Z === 1 || !puede(); $('#escenario').classList.toggle('acercado', Z > 1 && puede()); };
 
 const coma = v => Math.abs(v).toFixed(3).replace('.', ',');
-function escribir(px, py) { const [lo, la] = lugar(px, py); lectura.textContent = `${coma(la)}° ${la < 0 ? 'S' : 'N'} · ${coma(lo)}° ${lo < 0 ? 'O' : 'E'} · ×${Z < 10 ? Z.toFixed(1).replace('.', ',') : Math.round(Z)}`; }
+const rotular = (lo, la, que = '') => { lectura.textContent = `${que}${coma(la)}° ${la < 0 ? 'S' : 'N'} · ${coma(lo)}° ${lo < 0 ? 'O' : 'E'} · ×${Z < 10 ? Z.toFixed(1).replace('.', ',') : Math.round(Z)}`; };
+function escribir(px, py) { rotular(...lugar(px, py)); }                  // lo que hay bajo el puntero
 function aplicar() {
   M.meta = encuadre();
   Object.assign(M.cam, M.meta);
   ver();
-  escribir($('#escenario').clientWidth * (movil() ? .5 : .65), $('#escenario').clientHeight * (movil() ? .25 : .5));
+  { const e = ESCENAS[actual], [lo, la] = e.lugar ? e.lugar(M.cam.cx, M.cam.cy) : [(M.cam.cx + 470) / K - 122, 34 - (470 - M.cam.cy) / 10]; rotular(lo, la, 'centro '); }
   clearTimeout(espera);
   espera = setTimeout(() => { if (puede()) formar(450); }, 220);
 }
@@ -4690,6 +4782,1037 @@ pintarChispas = () => {
 insignia();
 const esperar = () => actual >= 0 && M ? (suscribir(), abrirEnlace(), abrirAvisos(), setInterval(revisar, 15000), setTimeout(buscarAusentes, 20000), setInterval(buscarAusentes, 90000)) : setTimeout(esperar, 300);
 if (!filmar) esperar();
+})();
+/* ---------- la lectura: lo que resulta de poner juntos los datos de todo el sitio (lo agrega la plataforma) ----------
+   Cuenta, compara y ordena con reglas fijas y a la vista. No concluye: dice qué hay, contra qué se compara, qué
+   conviene mirar primero y qué no se sabe. Los nombres son de terceros y van escapados. */
+(() => {
+const nf = (v, d = 0) => new Intl.NumberFormat('es-AR', {maximumFractionDigits: d, useGrouping: 'always'}).format(v);
+const pl = (n, uno, varios) => `${nf(n)} ${n === 1 ? uno : varios}`;
+const region = c => { try { return DE.of(c) || c; } catch { return c || 'sin dato'; } };
+const nombre = i => D.nombres[i] || region(i);
+const fecha = f => String(f).slice(0, 10).split('-').reverse().join('/');
+const diasAtras = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+const HOY = diasAtras(0), HACE90 = diasAtras(90), HACE365 = diasAtras(365), HACE7 = diasAtras(7);
+const nm = (lon1, lat1, lon2, lat2) => Math.hypot((lon2 - lon1) * Math.cos((lat1 + lat2) * Math.PI / 360), lat2 - lat1) * 60;
+const lienzo = document.createElement('canvas').getContext('2d');
+const MARES = D.zonas.filter(z => z.t === 'zee' || z.t === 'ocupada').map(z => [z.iso, new Path2D(z.d)]);
+const aguasDe = (lon, lat) => { const [x, y] = WL(lon, lat); return MARES.find(([, p]) => lienzo.isPointInPath(p, x + 470, 470 - y))?.[0] || null; };
+const CON_MAR = PAISES.filter(i => R.fichas[i] && R.fichas[i].mar > 0);
+const POR_NOMBRE = Object.fromEntries(Object.entries(D.nombres).map(([k, v]) => [v, k]));
+const CHINA = ['CN', 'HK', 'MO'], HAY = new Set(['operativo', 'en obra', 'en disputa']);
+const actorPais = c => c === 'HK' ? 'Hong Kong' : region(c);
+
+/* puertos con actor de fuera de América, juntos por puerto */
+const AJENOS = Object.values((D.puertosExtra || []).filter(f => HAY.has(f.estado)).reduce((m, f) => {
+  const p = m[`${f.pais}|${f.puerto}`] ??= {pais: f.pais, nombre: f.puerto, lat: f.lat, lon: f.lon, actores: new Set()};
+  p.actores.add(f.pais_actor);
+  return m;
+}, {})).map(p => ({...p, china: [...p.actores].some(a => CHINA.includes(a))}));
+
+/* cables, con un punto cada tres millas para saber qué aguas cruzan y qué tienen cerca */
+const CABLE_PUNTOS = D.cables.tramos.flatMap(([n, , linea]) => linea.flatMap(([lo, la], i) => {
+  if (!i) return [[lo, la, n]];
+  const [lo0, la0] = linea[i - 1], k = Math.max(1, Math.ceil(nm(lo0, la0, lo, la) / 3));
+  return Array.from({length: k}, (_, j) => [lo0 + (lo - lo0) * (j + 1) / k, la0 + (la - la0) * (j + 1) / k, n]);
+}));
+
+/* lo que no cambia mientras la página está abierta, por país; se calcula la primera vez que se pide */
+let fijoGuardado = null;
+function fijo() {
+  if (fijoGuardado) return fijoGuardado;
+  const f = Object.fromEntries(PAISES.map(i => [i, {puertos: 0, astilleros: 0, bases: 0, basesAjenas: [], ajenos: [], cables: new Set(), robos: [], personas: [], avisos: []}]));
+  D.obras.forEach(o => { const p = f[o[1]]; if (!p) return; if (o[4] === 0) p.puertos++; else if (o[4] === 1) p.astilleros++; });
+  D.bases.forEach(b => { const p = f[b[1]]; if (!p) return; p.bases++; if (b[6]) p.basesAjenas.push(b); });
+  AJENOS.forEach(a => f[a.pais]?.ajenos.push(a));
+  CABLE_PUNTOS.forEach(([lo, la, n], i) => { if (i % 3 === 0 && n) f[aguasDe(lo, la)]?.cables.add(n); });
+  D.pirateria.filas.forEach(h => f[aguasDe(h.lon, h.lat) || POR_NOMBRE[h.pais]]?.robos.push(h));
+  D.incidentes.filas.forEach(x => f[aguasDe(x[1], x[2])]?.personas.push(x));
+  D.avisos.filas.filter(a => !a.vence || a.vence >= HOY).forEach(a => f[aguasDe(a.lon, a.lat)]?.avisos.push(a));
+  Object.values(f).forEach(p => p.robos.sort((a, b) => b.fecha.localeCompare(a.fecha)));
+  return fijoGuardado = f;
+}
+
+/* lo que cambia: barcos, cruces, manchas, aviones y el parte */
+const cruces = () => window.proteoCruces?.() || [];
+const manchas = () => window.manchasVivas?.().filas || [];
+const aviones = () => window.proteoAlertas?.().avion.filas || [];
+const parteDe = () => window.proteoParte?.() || null;
+const extra = b => b.e === 1 || b.e === 2;
+
+function medios(i) {
+  const m = (D.armadas || {})[i];
+  const n = k => m?.[k]?.n ?? null;
+  const c = n('combate'), p = n('patrulleros');
+  return {oce: c === null && p === null ? null : (c || 0) + (p || 0), costeros: n('costeros'), aviones: n('aviones')};
+}
+/* parte de las aguas a más de 50 millas de tierra, donde una antena de la costa no llega */
+function lejos(i) {
+  let t = 0, l = 0;
+  D.cobertura.celdas.forEach(c => {
+    if (i && D.cobertura.isos[c[2]] !== i) return;
+    const a = Math.cos(c[1] / 100 * Math.PI / 180);
+    t += a; if (c[3]) l += a;
+  });
+  return t ? Math.round(l / t * 100) : null;
+}
+const mediana = v => { const o = [...v].sort((a, b) => a - b), k = o.length >> 1; return o.length % 2 ? o[k] : (o[k - 1] + o[k]) / 2; };
+let medianaBuque = 0, lejosRegion = null;
+const regionKm = () => medianaBuque ||= Math.round(mediana(CON_MAR.map(i => medios(i).oce ? R.fichas[i].mar / medios(i).oce : null).filter(Boolean)));
+const regionLejos = () => lejosRegion ??= lejos();
+
+function perfil(i) {
+  const f = R.fichas[i], s = fijo()[i], b = BARCOS.filter(x => x.z === i), ex = b.filter(extra);
+  const cr = cruces().filter(c => c.pais === i && c.nivel !== 'baja'), m = medios(i);
+  return {i, f, s, b, ex, china: ex.filter(x => CHINA.includes(x.f)).length, rusiran: ex.filter(x => x.f === 'RU' || x.f === 'IR').length,
+    pesca: ex.filter(x => x.k === 'pesca').length, cr, altas: cr.filter(c => c.nivel === 'alta'), man: manchas().filter(a => a.pais === i),
+    av: aviones().filter(a => a.pais === i), pa: parteDe()?.paises.find(p => p.iso === i), m, kmBuque: m.oce ? Math.round(f.mar / m.oce) : null};
+}
+
+/* ---------- lo que pide atención, en orden fijo ---------- */
+function atencion(p) {
+  const at = [], i = p.i, medias = p.cr.length - p.altas.length;
+  if (p.altas.length) at.push({t: `<b>${pl(p.altas.length, 'cruce', 'cruces')} de prioridad alta.<\/b> ${esc(p.altas[0].titulo)}.`, ir: 'cruces', pais: i});
+  if (medias) at.push({t: `${pl(medias, 'cruce', 'cruces')} de prioridad media${p.altas.length ? '' : `. El primero: ${esc(p.cr[0].titulo)}`}.`, ir: 'cruces', pais: i});
+  const rec = p.s.robos.filter(h => h.fecha >= HACE90);
+  if (rec.length) at.push({t: `${pl(rec.length, 'hecho', 'hechos')} de piratería o robo en 90 días. El último, el ${fecha(rec[0].fecha)}: ${esc(rec[0].lugar)}.`, ir: 'incidentes'});
+  p.pa?.cambios.slice(0, 2).forEach(c => at.push({t: esc(c), ir: 'parte', pais: i}));
+  if (p.china || p.rusiran) at.push({t: `Con señal ahora en sus aguas: ${pl(p.china, 'barco', 'barcos')} de China o Hong Kong y ${nf(p.rusiran)} de Rusia o Irán.`, ir: 'extra'});
+  if (p.pesca) at.push({t: `${pl(p.pesca, 'pesquero', 'pesqueros')} de fuera de América con señal en sus aguas.`, ir: 'trafico'});
+  if (p.man.length) at.push({t: `${pl(p.man.length, 'mancha', 'manchas')} en el agua en diez días, ${nf(p.man.reduce((s, x) => s + x.km2, 0))} km² sumados.`, ir: 'alertas', pais: i});
+  if (p.s.avisos.length) at.push({t: `${pl(p.s.avisos.length, 'aviso a navegantes vigente', 'avisos a navegantes vigentes')} con alcance de seguridad.`, ir: 'alertas', pais: i});
+  if (p.av.length) at.push({t: `${pl(p.av.length, 'avión militar visto', 'aviones militares vistos')} sobre sus aguas hace menos de 40 minutos.`, ir: 'alertas', pais: i});
+  return at;
+}
+
+/* ---------- con qué cuenta y a qué está expuesto ---------- */
+const FAM_T = Object.fromEntries(FAM.map(([k, t]) => [k, t.toLowerCase()]));
+function puertoJuntoABase(lista) {
+  for (const a of lista.filter(a => a.china)) {
+    let mejor = null, d = 30;
+    D.bases.forEach(b => { if (Math.abs(b[3] - a.lat) > .6) return; const q = nm(a.lon, a.lat, b[2], b[3]); if (q < d && b[0]) { d = q; mejor = b; } });
+    if (mejor) return {puerto: a.nombre, base: mejor[0], millas: Math.max(1, Math.round(d)), pais: a.pais};
+  }
+  return null;
+}
+function capacidad(p) {
+  const c = [], {i, f, s, m} = p, med = regionKm(), puesto = [...CON_MAR].sort((a, b) => R.fichas[b].mar + R.fichas[b].ocupado - R.fichas[a].mar - R.fichas[a].ocupado).indexOf(i) + 1;
+  if (puesto) c.push({t: `${nf(f.mar)} km² de mar${f.ocupado ? `, más ${nf(f.ocupado)} km² bajo ocupación británica` : ''}. Puesto ${puesto} de ${CON_MAR.length} en la región.`, ir: 'cuanto'});
+  if (p.kmBuque) c.push({t: `Un buque oceánico declarado por cada <b>${nf(p.kmBuque)} km²<\/b>. La mitad de los países tiene uno por ${nf(med)} km² o menos.`, ir: 'vigilancia', pais: i});
+  else if (puesto && m.oce === 0) c.push({t: 'No declara buques oceánicos (combate o patrulleros de altura).', ir: 'vigilancia', pais: i});
+  const l = lejos(i);
+  if (l != null) c.push({t: `El <b>${l} %<\/b> de sus aguas está a más de 50 millas de tierra, donde las antenas de la costa no llegan. En la región: ${regionLejos()} %.`, ir: 'cobertura', pais: i});
+  const ov = window.proteoOtraVia?.(i);
+  if (ov) c.push({t: ov, ir: 'cobertura', pais: i});
+  if (s.ajenos.length) {
+    const ch = s.ajenos.filter(a => a.china).length, junto = puertoJuntoABase(s.ajenos);
+    c.push({t: `${pl(s.ajenos.length, 'puerto', 'puertos')} con actor de fuera de América${ch ? `; en ${nf(ch)} hay uno de China o Hong Kong` : ''}.`, ir: 'ajenos', pais: i});
+    if (junto) c.push({t: `${esc(junto.puerto)}, con actor de China o Hong Kong, está a ${pl(junto.millas, 'milla', 'millas')} de ${esc(junto.base)}.`, ir: 'ajenos', pais: i});
+  }
+  if (s.basesAjenas.length) c.push({t: `${pl(s.basesAjenas.length, 'instalación', 'instalaciones')} de una fuerza extranjera: ${esc([...new Set(s.basesAjenas.map(b => b[6]))].join(', '))}.`, ir: 'bases', pais: i});
+  if (s.cables.size) c.push({t: `Cruzan sus aguas ${pl(s.cables.size, 'cable submarino', 'cables submarinos')} del mapa: ${esc([...s.cables].slice(0, 4).join(', '))}${s.cables.size > 4 ? ' y otros' : ''}.`, ir: 'cables'});
+  const rutas = Object.entries(f.rutas).filter(r => r[1]).sort((a, b) => b[1] - a[1]), total = rutas.reduce((t, r) => t + r[1], 0);
+  if (total) c.push({t: `${pl(total, 'ruta ilícita', 'rutas ilícitas')} por agua lo tocan (SIWA): ${rutas.map(([k, n]) => `${FAM_T[k]} ${n}`).join(', ')}.`, ir: 'flujos'});
+  const v = D.comercio?.paises?.[i]?.vende;
+  if (v?.total) c.push({t: `El ${Math.round(v.china / v.total * 100)} % de lo que vende va a China (${D.comercio.anio}).`, ir: 'flujos'});
+  const per = s.personas.filter(x => x[0] >= HACE365);
+  if (per.length) c.push({t: `${pl(per.length, 'hecho', 'hechos')} con migrantes muertos o desaparecidos en sus aguas en el último año (OIM).`, ir: 'incidentes'});
+  const disp = D.zonas.filter(z => z.p.includes(i) && ['ocupada', 'comun', 'superpuesta'].includes(z.t)).length;
+  if (disp) c.push({t: `${pl(disp, 'zona ocupada, superpuesta o en común', 'zonas ocupadas, superpuestas o en común')}.`, ir: 'disputas'});
+  return c;
+}
+const NO_SE_SABE = 'No se ve en el momento lo que navega sin señal ni casi nada de lo que está mar adentro. Las cifras de medios no dicen cuántas unidades están operativas. Puertos, bases y cables salen de registros abiertos: puede faltar alguno.';
+
+/* ---------- la región: por dónde empezar ---------- */
+function dondeMirar() {
+  return CON_MAR.map(perfil).map(p => ({p, rec: p.s.robos.filter(h => h.fecha >= HACE90).length}))
+    .sort((a, b) => b.p.altas.length - a.p.altas.length || b.p.cr.length - a.p.cr.length || b.rec - a.rec || b.p.china + b.p.rusiran - a.p.china - a.p.rusiran);
+}
+const porQue = ({p, rec}) => [p.altas.length ? `${pl(p.altas.length, 'cruce alto', 'cruces altos')}` : '', p.cr.length - p.altas.length ? `${pl(p.cr.length - p.altas.length, 'medio', 'medios')}` : '',
+  rec ? pl(rec, 'robo reciente', 'robos recientes') : '', p.china ? pl(p.china, 'barco de China', 'barcos de China') : '', p.man.length ? pl(p.man.length, 'mancha', 'manchas') : ''].filter(Boolean).join(' · ');
+const primeros = n => dondeMirar().filter(x => porQue(x)).slice(0, n).map(x => ({t: `<b>${esc(nombre(x.p.i))}.<\/b> ${porQue(x)}.`, ir: 'fichapais', pais: x.p.i}));
+const ORDEN_DICHO = 'Orden: cruces de prioridad alta, después todos los cruces, robos recientes y barcos de China, Rusia e Irán.';
+
+const tope = (lista, f, n = 3) => Object.entries(lista.reduce((c, x) => { const k = f(x); if (k) c[k] = (c[k] || 0) + 1; return c; }, {})).sort((a, b) => b[1] - a[1]).slice(0, n);
+const listaPaises = (pares, unidad, ir = 'fichapais') => pares.map(([i, n]) => ({t: `<b>${esc(nombre(i))}.<\/b> ${unidad(n)}.`, ir, pais: i}));
+const cruceDe = c => ({t: `${esc(c.titulo)}. <small>${esc(c.verificar)}<\/small>`, ir: 'cruces', pais: c.pais});
+
+/* ---------- un análisis por pantalla: titular de una línea y el detalle ---------- */
+const ANALISIS = {
+  quien() {
+    const de = BARCOS.filter(extra), en = tope(de, b => b.z);
+    return {titulo: 'Quién está en cada mar', titular: `De ${nf(BARCOS.length)} barcos con señal, ${nf(de.length)} llevan bandera de fuera de América.`,
+      bloques: [['Donde más hay', listaPaises(en, n => pl(n, 'barco de fuera de América', 'barcos de fuera de América'))], ['Por dónde empezar', primeros(4)]], limite: ORDEN_DICHO};
+  },
+  parte() {
+    return {titulo: 'Dónde mirar hoy', titular: primeros(1)[0] ? primeros(1)[0].t : 'Todavía no hay señales para ordenar.', bloques: [['Por dónde empezar', primeros(6)]], limite: ORDEN_DICHO};
+  },
+  cuanto() {
+    const tot = CON_MAR.reduce((s, i) => s + R.fichas[i].mar + R.fichas[i].ocupado, 0), o = [...CON_MAR].sort((a, b) => R.fichas[b].mar + R.fichas[b].ocupado - R.fichas[a].mar - R.fichas[a].ocupado);
+    const cuatro = o.slice(0, 4).reduce((s, i) => s + R.fichas[i].mar + R.fichas[i].ocupado, 0);
+    const carga = CON_MAR.filter(i => medios(i).oce).sort((a, b) => R.fichas[b].mar / medios(b).oce - R.fichas[a].mar / medios(a).oce).slice(0, 4);
+    const sin = CON_MAR.filter(i => medios(i).oce === 0);
+    return {titulo: 'El tamaño y lo que cuesta cuidarlo', titular: `Cuatro países tienen el ${Math.round(cuatro / tot * 100)} % del mar de la región.`,
+      bloques: [['Más mar por cada buque oceánico', carga.map(i => ({t: `<b>${esc(nombre(i))}.<\/b> ${nf(R.fichas[i].mar / medios(i).oce)} km² por buque.`, ir: 'fichapais', pais: i}))],
+        ['Sin buques oceánicos declarados', sin.length ? [{t: `${sin.map(i => esc(nombre(i))).join(', ')}.`, ir: 'vigilancia'}] : []]],
+      limite: `La mitad de los países con buques tiene uno por cada ${nf(regionKm())} km² o menos. ${NO_SE_SABE}`};
+  },
+  disputas() {
+    const oc = D.zonas.filter(z => z.t === 'ocupada'), rutas = oc.map(z => new Path2D(z.d));
+    const dentro = BARCOS.filter(b => { const [x, y] = WL(b.lon, b.lat); return rutas.some(r => lienzo.isPointInPath(r, x + 470, 470 - y)); });
+    const f = R.fichas.ARG, ratif = CON_MAR.filter(i => R.fichas[i].altamar?.[0] === 'R').length;
+    return {titulo: 'Lo que está en disputa', titular: `El ${Math.round(f.ocupado / (f.mar + f.ocupado) * 100)} % del mar argentino está bajo ocupación británica.`,
+      bloques: [['En la zona ocupada, ahora', [{t: dentro.length ? `${pl(dentro.length, 'barco', 'barcos')} con señal; ${nf(dentro.filter(extra).length)} de banderas de fuera de América.` : 'No llega ninguna señal: eso no quiere decir que no haya barcos, sino que no hay antenas que los oigan.', ir: 'trafico'}, ...tope(dentro, b => b.bandera, 4).map(([k, n]) => ({t: `${esc(k)}: ${nf(n)}.`}))]],
+        ['Acuerdo de Alta Mar', [{t: `${nf(ratif)} de ${CON_MAR.length} países con mar ya lo ratificaron.`, ir: 'comparar'}]]],
+      limite: 'La señal llega solo de antenas en la costa: en el Atlántico Sur hay muchos más barcos de los que se ven.'};
+  },
+  trafico() {
+    const de = BARCOS.filter(extra), ch = de.filter(b => CHINA.includes(b.f)).length, san = cruces().filter(c => c.r === 'sancion');
+    return {titulo: 'Qué dice el tráfico', titular: `El ${Math.round(de.length / Math.max(1, BARCOS.length) * 100)} % de lo que emite señal es de fuera de América; ${pl(ch, 'barco es', 'barcos son')} de China o Hong Kong.`,
+      bloques: [['Sus aguas preferidas', listaPaises(tope(de, b => b.z, 4), n => pl(n, 'barco de fuera de América', 'barcos de fuera de América'))],
+        ['Con señalamiento de sanciones', san.slice(0, 4).map(cruceDe)]],
+      limite: `El ${regionLejos()} % de las aguas de la región está fuera del alcance de las antenas de la costa.`};
+  },
+  puertos() {
+    const chinos = BARCOS.filter(b => CHINA.includes(b.f));
+    const conChina = D.obras.filter(o => o[4] === 0).map(o => ({o, n: chinos.filter(b => Math.abs(b.lat - o[3]) < .1 && nm(o[2], o[3], b.lon, b.lat) <= 5.4).length})).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 5);
+    const junto = puertoJuntoABase(AJENOS);
+    return {titulo: 'Puertos: quién los usa', titular: conChina.length ? `Hay barcos de China o Hong Kong a menos de 10 km de ${conChina[0].o[0]} y otros puertos ahora.` : 'Ahora no se ven barcos de China o Hong Kong a menos de 10 km de un puerto.',
+      bloques: [['Puertos con barcos de China cerca', conChina.map(x => ({t: `<b>${esc(x.o[0])}<\/b> (${esc(nombre(x.o[1]))}): ${pl(x.n, 'barco', 'barcos')}.`, ir: 'puertos', pais: x.o[1]}))],
+        ['Junto a instalaciones militares', junto ? [{t: `${esc(junto.puerto)}, con actor de China o Hong Kong, a ${pl(junto.millas, 'milla', 'millas')} de ${esc(junto.base)}.`, ir: 'ajenos', pais: junto.pais}] : []]],
+      limite: 'La cercanía no dice que el barco haya amarrado. Sin receptores cerca, un puerto puede parecer vacío.'};
+  },
+  ajenos() {
+    const ch = AJENOS.filter(a => a.china), cerca = ch.map(a => puertoJuntoABase([a])).filter(Boolean);
+    const sin = CON_MAR.filter(i => fijo()[i].ajenos.some(a => a.china) && medios(i).oce === 0);
+    return {titulo: 'Dónde pesa China en los puertos', titular: `Hay actor de China o Hong Kong en ${pl(ch.length, 'puerto', 'puertos')} de ${nf(new Set(ch.map(a => a.pais)).size)} países.`,
+      bloques: [['Países con más', listaPaises(tope(ch, a => a.pais, 5), n => pl(n, 'puerto con actor chino', 'puertos con actor chino'), 'ajenos')],
+        ['A menos de 30 millas de una instalación militar', cerca.slice(0, 5).map(j => ({t: `${esc(j.puerto)} (${esc(nombre(j.pais))}): a ${pl(j.millas, 'milla', 'millas')} de ${esc(j.base)}.`, ir: 'ajenos', pais: j.pais}))],
+        ['Sin buques oceánicos propios', sin.length ? [{t: `${sin.map(i => esc(nombre(i))).join(', ')}.`, ir: 'vigilancia'}] : []]],
+      limite: 'Participar en un puerto no es controlarlo. Muchas filas tienen una sola fuente. La cercanía a una base no dice nada sobre la intención.'};
+  },
+  bases() {
+    const aj = D.bases.filter(b => b[6]), junto = puertoJuntoABase(AJENOS);
+    return {titulo: 'Bases: quién manda dónde', titular: `${pl(aj.length, 'instalación está', 'instalaciones están')} bajo mando de una fuerza de otro país.`,
+      bloques: [['Quién manda', tope(aj, b => b[6], 5).map(([k, n]) => ({t: `${esc(k)}: ${pl(n, 'instalación', 'instalaciones')}.`}))],
+        ['Dónde', listaPaises(tope(aj, b => b[1], 5), n => pl(n, 'instalación extranjera', 'instalaciones extranjeras'), 'bases')],
+        ['Cruce con puertos', junto ? [{t: `${esc(junto.puerto)}, con actor de China o Hong Kong, a ${pl(junto.millas, 'milla', 'millas')} de ${esc(junto.base)}.`, ir: 'ajenos', pais: junto.pais}] : []]],
+      limite: 'Es lo cargado en OpenStreetMap, no un inventario oficial.'};
+  },
+  flujos() {
+    const rut = CON_MAR.map(i => [i, Object.values(R.fichas[i].rutas).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const chi = CON_MAR.map(i => [i, D.comercio?.paises?.[i]?.vende]).filter(x => x[1]?.total).map(([i, v]) => [i, Math.round(v.china / v.total * 100)]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    return {titulo: 'Por dónde pasa lo ilícito y lo lícito', titular: rut[0] ? `${nombre(rut[0][0])} es el país que más rutas ilícitas por agua tocan: ${rut[0][1]}.` : '',
+      bloques: [['Rutas ilícitas por agua', listaPaises(rut, n => pl(n, 'ruta', 'rutas'))], ['Más volcados a China en lo que venden', listaPaises(chi, n => `${n} % de sus exportaciones`)]],
+      limite: 'Las rutas son las publicadas en SIWA con su fuente: no miden volumen. Falta cargar pesca ilegal y alimentos.'};
+  },
+  milla() {
+    const pes = BARCOS.filter(b => extra(b) && b.k === 'pesca'), fuera = cruces().filter(c => (c.r === 'radar' || c.r === 'merodeo') && c.nivel !== 'baja');
+    return {titulo: 'La flota en el borde', titular: `${pl(pes.length, 'pesquero de fuera de América emite', 'pesqueros de fuera de América emiten')} señal ahora; la flota de altura casi no llega a las antenas.`,
+      bloques: [['En aguas de', listaPaises(tope(pes, b => b.z, 5), n => pl(n, 'pesquero', 'pesqueros'))], ['Merodeos y ecos sin señal', fuera.slice(0, 5).map(cruceDe)]],
+      limite: 'Los ecos de radar y los merodeos vienen con varios días de atraso, de Global Fishing Watch.'};
+  },
+  vigilancia() {
+    const x = CON_MAR.map(i => ({i, p: perfil(i)})).filter(v => v.p.cr.length).sort((a, b) => (a.p.m.oce ?? 99) - (b.p.m.oce ?? 99) || b.p.cr.length - a.p.cr.length).slice(0, 5);
+    const conAv = CON_MAR.filter(i => medios(i).aviones > 0).length;
+    return {titulo: 'Qué se pide y con qué se cuenta', titular: `${pl(conAv, 'país declara', 'países declaran')} aviones de patrulla marítima, de ${CON_MAR.length} con mar.`,
+      bloques: [['Con pocos buques y cruces abiertos', x.map(v => ({t: `<b>${esc(nombre(v.i))}.<\/b> ${v.p.m.oce == null ? 'Sin dato de buques' : pl(v.p.m.oce, 'buque oceánico', 'buques oceánicos')}; ${pl(v.p.cr.length, 'cruce abierto', 'cruces abiertos')}.`, ir: 'fichapais', pais: v.i}))]],
+      limite: 'Las cifras son de fuentes públicas y no dicen cuántas unidades están operativas.'};
+  },
+  cobertura() {
+    const o = CON_MAR.map(i => [i, lejos(i)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]).slice(0, 5), eco = cruces().filter(c => c.r === 'radar');
+    return {titulo: 'Lo que se escapa', titular: `${o.slice(0, 3).map(x => nombre(x[0])).join(', ')}: los que más mar tienen fuera del alcance de la costa.`,
+      bloques: [['Países con más mar sin cobertura', listaPaises(o, n => `${n} % a más de 50 millas de tierra`, 'cobertura')], ['Ecos de radar sin señal', eco.slice(0, 5).map(cruceDe)]],
+      limite: 'Lo que se ve por satélite llega con días de atraso: no reemplaza a una señal en tiempo real.'};
+  },
+  semana() {
+    const rob = D.pirateria.filas.filter(h => h.fecha >= HACE7), man = manchas().filter(a => String(a.fecha) >= HACE7), alt = cruces().filter(c => c.nivel === 'alta');
+    return {titulo: 'La semana', titular: `En siete días: ${pl(rob.length, 'robo o asalto cargado', 'robos o asaltos cargados')} y ${pl(man.length, 'mancha', 'manchas')} en el agua.`,
+      bloques: [['Manchas de la semana', listaPaises(tope(man, a => a.pais, 4), n => pl(n, 'mancha', 'manchas'), 'alertas')], ['Cruces de prioridad alta, ahora', alt.slice(0, 5).map(cruceDe)]],
+      limite: 'La historia diaria empezó el 30/12/2026: la comparación entre semanas sale a mediados de enero.'};
+  },
+  satelite() {
+    const s = window.proteoSat?.() || {}, sitios = [...(s.sat?.sitios || [])].sort((a, b) => (b.cambio ?? -1) - (a.cambio ?? -1));
+    return {titulo: 'Qué mirar en las imágenes', titular: sitios[0] ? `Lo que más cambió entre las dos fechas: ${sitios[0].nombre}.` : 'Las imágenes se están trayendo.',
+      bloques: [['Instalaciones con más diferencia', sitios.slice(0, 5).map(x => ({t: `${esc(x.nombre)}: ${String(x.cambio ?? '—').replace('.', ',')} %.`}))],
+        ['Además', [s.compras?.filas.length ? {t: `${nf(s.compras.filas.length)} compras de defensa de Brasil y Colombia para revisar.`} : null, s.mar?.nuevas.length ? {t: `${nf(s.mar.nuevas.length)} estructuras nuevas en el mar.`} : null].filter(Boolean)]],
+      limite: 'El porcentaje marca diferencia entre dos imágenes: nubes, marea o sombra también la producen.'};
+  },
+  cables() {
+    const c = CON_MAR.map(i => [i, fijo()[i].cables.size]).sort((a, b) => a[1] - b[1]).filter(x => x[1]).slice(0, 4), sobre = cruces().filter(x => x.r === 'cable');
+    const nada = CON_MAR.filter(i => !fijo()[i].cables.size);
+    return {titulo: 'La línea que se puede cortar', titular: sobre.length ? `Hay ${pl(sobre.length, 'caso', 'casos')} de barcos casi detenidos junto a un cable.` : 'Ahora no se ven barcos detenidos sobre un cable.',
+      bloques: [['Para revisar', sobre.slice(0, 5).map(cruceDe)], ['Con menos cables trazados en la fuente', listaPaises(c, n => pl(n, 'cable', 'cables'))], ['Sin cables trazados en esta fuente (no quiere decir que no tengan)', nada.length ? [{t: `${nada.map(i => esc(nombre(i))).join(', ')}.`}] : []]],
+      limite: 'El trazado es parcial y aproximado: que no figure un cable no quiere decir que no exista.'};
+  },
+  alertas() {
+    const man = manchas();
+    const junto = man.filter(a => CABLE_PUNTOS.some(q => Math.abs(q[1] - a.lat) < .05 && nm(a.lon, a.lat, q[0], q[1]) <= 3)).length;
+    return {titulo: 'Qué hay detrás de las alertas', titular: `${pl(man.length, 'mancha', 'manchas')} en diez días; ${nf(junto)} a menos de 3 millas de un cable.`,
+      bloques: [['Más manchas', listaPaises(tope(man, a => a.pais, 5), n => pl(n, 'mancha', 'manchas'), 'alertas')], ['Lugares que se repiten', cruces().filter(c => c.r === 'mancha').slice(0, 4).map(cruceDe)]],
+      limite: 'La detección es automática y sin revisión: no prueba que sea hidrocarburo ni quién lo dejó.'};
+  },
+  incidentes() {
+    const per = D.incidentes.filas.filter(x => x[0] >= HACE365), rob = D.pirateria.filas.filter(h => h.fecha >= HACE365);
+    return {titulo: 'El último año', titular: `${pl(per.length, 'hecho', 'hechos')} con migrantes y ${pl(rob.length, 'robo o asalto', 'robos o asaltos')} en doce meses.`,
+      bloques: [['Robos y asaltos por país', tope(rob, h => h.pais, 5).map(([k, n]) => ({t: `<b>${esc(k)}.<\/b> ${pl(n, 'hecho', 'hechos')}.`, ir: POR_NOMBRE[k] ? 'fichapais' : null, pais: POR_NOMBRE[k]}))],
+        ['Muertes y desapariciones por aguas', listaPaises(tope(per, x => aguasDe(x[1], x[2]), 5), n => pl(n, 'hecho', 'hechos'))]],
+      limite: 'Los robos son una selección de hechos con fuente, no un registro completo. Los de migrantes son un piso.'};
+  },
+  extra() {
+    const de = BARCOS.filter(extra), ch = AJENOS.filter(a => a.china);
+    return {titulo: 'La presencia, en mar y en tierra', titular: `Fuera de América: ${nf(de.length)} barcos con señal. China además está en ${pl(ch.length, 'puerto', 'puertos')}.`,
+      bloques: [['Banderas', tope(de, b => b.bandera, 6).map(([k, n]) => ({t: `${esc(k)}: ${nf(n)}.`}))],
+        ['Países donde coinciden barcos y puertos de China', CON_MAR.filter(i => fijo()[i].ajenos.some(a => a.china) && de.some(b => b.z === i && CHINA.includes(b.f))).map(i => ({t: `<b>${esc(nombre(i))}.<\/b>`, ir: 'fichapais', pais: i}))]],
+      limite: 'La bandera no dice quién es el dueño: muchas son de conveniencia.'};
+  },
+  antartida() {
+    const b = D.antartida?.bases || [], n = p => b.filter(x => x[1] === p).length;      /* cada instalación: [nombre, país, …] */
+    return {titulo: 'El extremo sur', titular: b.length ? `China tiene ${pl(n('China'), 'instalación', 'instalaciones')} y Rusia ${nf(n('Rusia'))} al sur de los 60 grados.` : 'Instalaciones al sur de los 60 grados.',
+      bloques: [['Lo que viene', [{t: 'Reunión consultiva del Tratado Antártico en Incheon, del 17 al 27/5/2027.', ir: 'disputas'}]], ['Puerta de entrada', [{t: 'Los puertos del extremo sur de Argentina y Chile.', ir: 'puertos'}]]],
+      limite: 'El Tratado Antártico mantiene congeladas las reclamaciones de todos.'};
+  },
+  cruces() {
+    const s = cruces().filter(c => c.nivel === 'alta');
+    return {titulo: 'Por dónde empezar', titular: s.length ? `Primero: ${s[0].titulo}.` : 'Ahora no hay cruces de prioridad alta.', bloques: [['Prioridad alta', s.slice(0, 6).map(cruceDe)], ['Países', primeros(4)]], limite: ORDEN_DICHO};
+  }
+};
+
+/* ---------- cómo se muestra ---------- */
+const boton = x => x.ir ? `<button type="button" data-lir="${x.ir}" data-lpais="${x.pais || ''}">${x.t}<\/button>` : `<span>${x.t}<\/span>`;
+const bloque = (t, items) => items.length ? `<h4>${t}<\/h4><ul class="lec-l">${items.map(x => `<li>${boton(x)}<\/li>`).join('')}<\/ul>` : '';
+function abrirAnalisis(k) {
+  const a = ANALISIS[k]?.();
+  if (!a) return;
+  abrirFicha(`<p class="tipo">Análisis<\/p><h3 class="chico">${esc(a.titulo)}<\/h3><div class="lec"><p class="lec-t">${a.titular.includes('<') ? a.titular : esc(a.titular)}<\/p>${a.bloques.map(([t, i]) => bloque(t, i)).join('')}<p class="cred">${a.limite} Cuenta y compara: no concluye.<\/p><\/div>`);
+}
+function irConPais(k, iso) {
+  if (iso) IR_PAIS[k]?.(iso);
+  const n = ESCENAS.findIndex(e => e.k === k);
+  if (n < 0) return;
+  const hoja = document.querySelector('#hoja'); if (hoja) { hoja.hidden = true; document.body.classList.remove('con-hoja'); }
+  ir(n, true);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-lir]');
+  if (b) { detener(); return irConPais(b.dataset.lir, b.dataset.lpais); }
+  const a = e.target.closest?.('[data-analisis]');
+  if (a) { detener(); abrirAnalisis(a.dataset.analisis); }
+});
+
+/* el titular, debajo de la cifra; el panel se deja desplazar si no entra */
+function ajustarPanel() {
+  const alto = $('#escenario').clientHeight;
+  if (['e-comparar', 'e-capas', 'e-cuanto'].some(c => panel.classList.contains(c))) return;
+  if (panel.scrollHeight > (movil() ? alto * .55 : alto - 170)) panel.classList.add('alto');
+}
+function ponerLectura() {
+  if (actual < 0) return;
+  const k = ESCENAS[actual].k;
+  panel.querySelector('.lec-corta')?.remove();
+  if (ANALISIS[k] && k !== 'fichapais') {
+    const a = ANALISIS[k]();
+    const donde = panel.querySelector('.cifra');
+    const html = `<div class="lec-corta"><p>${k === 'parte' ? a.titular : esc(a.titular)}<\/p><button type="button" class="chip" data-analisis="${k}">Ver el análisis<\/button><\/div>`;
+    donde ? donde.insertAdjacentHTML('afterend', html) : panel.insertAdjacentHTML('beforeend', html);
+  }
+  ajustarPanel();
+}
+const enlazarL = enlazar;
+enlazar = () => { panel.classList.remove('alto'); enlazarL(); ponerLectura(); };
+
+/* ---------- la ficha de un país ---------- */
+lecturaPais = i => {
+  const p = perfil(i), at = atencion(p);
+  return `<div class="lec">${bloque('Lo que pide atención', at.slice(0, 5))}${at.length ? '' : '<p class="nota">Con lo que Proteo tiene ahora, ninguna regla marca algo en este país. No quiere decir que no pase nada.<\/p>'}${bloque('Con qué cuenta y a qué está expuesto', capacidad(p))}<\/div>`;
+};
+lecturaHoja = i => {
+  const p = perfil(i), li = v => v.length ? `<ul>${v.map(x => `<li>${x.t}<\/li>`).join('')}<\/ul>` : '<p>Sin novedades según las reglas de Proteo.<\/p>';
+  return `<h2>Lectura<\/h2><h3>Lo que pide atención<\/h3>${li(atencion(p))}<h3>Con qué cuenta y a qué está expuesto<\/h3>${li(capacidad(p))}<p>${NO_SE_SABE}<\/p>`;
+};
+lecturaParte = iso => iso ? `<div class="lec">${bloque('Además, según todo Proteo', atencion(perfil(iso)).filter(x => x.ir !== 'parte').slice(0, 4))}<\/div>` : '';
+
+/* ---------- alrededor de lo que se toca ---------- */
+const RADIO = 25;
+sumarAlrededor = (lon, lat, yo = {}) => {
+  if (ficha.hidden || lon == null) return;
+  const iso = yo.iso || aguasDe(lon, lat), cerca = (la, lo) => Math.abs(la - lat) < RADIO / 60 && nm(lon, lat, lo, la) <= RADIO;
+  const it = [], barcos = BARCOS.filter(b => b.mmsi !== yo.mmsi && cerca(b.lat, b.lon)), de = barcos.filter(extra), ch = de.filter(b => CHINA.includes(b.f)).length;
+  it.push({t: `${pl(barcos.length, 'barco', 'barcos')} con señal; ${nf(de.length)} de fuera de América${ch ? `, ${nf(ch)} de China o Hong Kong` : ''}.`});
+  cruces().filter(c => c.nivel !== 'baja' && c.id !== yo.cruce && cerca(c.lat, c.lon)).slice(0, 3).forEach(c => it.push({t: `Cruce ${c.nivel === 'alta' ? 'alto' : 'medio'}: ${esc(c.titulo)}.`, ir: 'cruces', pais: c.pais}));
+  const mas = (lista, pos, tope_) => lista.reduce((m, x) => { const [lo, la] = pos(x); if (Math.abs(la - lat) > tope_ / 60) return m; const d = nm(lon, lat, lo, la); return d > .3 && d <= tope_ && (!m || d < m.d) ? {x, d} : m; }, null);
+  const base = mas(D.bases.filter(b => b[0]), b => [b[2], b[3]], 50);
+  if (base) it.push({t: `Instalación militar a ${pl(Math.max(1, Math.round(base.d)), 'milla', 'millas')}: ${esc(base.x[0])}${base.x[6] ? ` (manda ${esc(base.x[6])})` : ''}.`, ir: 'bases', pais: base.x[1]});
+  const aj = mas(AJENOS, a => [a.lon, a.lat], 50);
+  if (aj) it.push({t: `${esc(aj.x.nombre)}, a ${pl(Math.max(1, Math.round(aj.d)), 'milla', 'millas')}, tiene actor de ${esc([...aj.x.actores].map(actorPais).join(' y '))}.`, ir: 'ajenos', pais: aj.x.pais});
+  const cab = CABLE_PUNTOS.find(q => Math.abs(q[1] - lat) < .1 && nm(lon, lat, q[0], q[1]) <= 5);
+  if (cab) it.push({t: `Pasa un cable submarino a menos de 5 millas${cab[2] ? `: ${esc(cab[2])}` : ''}.`, ir: 'cables'});
+  const rob = D.pirateria.filas.filter(h => h.fecha >= HACE365 && Math.abs(h.lat - lat) < 1 && nm(lon, lat, h.lon, h.lat) <= 50);
+  if (rob.length) it.push({t: `${pl(rob.length, 'robo o asalto', 'robos o asaltos')} en un año a menos de 50 millas.`, ir: 'incidentes'});
+  const av = D.avisos.filas.filter(a => (!a.vence || a.vence >= HOY) && nm(lon, lat, a.lon, a.lat) <= (a.radio_nm || RADIO));
+  if (av.length) it.push({t: `${pl(av.length, 'aviso a navegantes cubre', 'avisos a navegantes cubren')} este punto.`, ir: 'alertas'});
+  const man = manchas().filter(a => cerca(a.lat, a.lon)).length;
+  if (man) it.push({t: `${pl(man, 'mancha', 'manchas')} en el agua en diez días.`, ir: 'alertas'});
+  ficha.insertAdjacentHTML('beforeend', `<div class="lec alr"><h4>Alrededor, a ${RADIO} millas<\/h4><ul class="lec-l">${it.map(x => `<li>${boton(x)}<\/li>`).join('')}<\/ul><p class="que"><button type="button" class="chip" data-acercar="${+lon},${+lat}">Acercar a este punto<\/button> ${iso && R.fichas[iso] ? `<button type="button" class="chip" data-lir="fichapais" data-lpais="${iso}">Ficha de ${esc(nombre(iso))}<\/button>` : ''}<\/p><\/div>`);
+};
+let barcoVisto = null;
+const alrededorDeBarco = () => {
+  const b = barcoVisto;
+  if (b && !ficha.hidden && !ficha.querySelector('.alr') && [...ficha.querySelectorAll('dd')].some(d => d.textContent === String(b.mmsi)))
+    sumarAlrededor(b.lon, b.lat, {mmsi: b.mmsi, iso: b.z});
+};
+const barcoPrevio = fichaBarco;
+fichaBarco = b => { barcoVisto = b; barcoPrevio(b); alrededorDeBarco(); };
+new MutationObserver(alrededorDeBarco).observe(ficha, {childList: true});    // la ficha se rehace al llegar más datos
+
+/* ---------- se piden de entrada las fuentes que la lectura necesita, y se rehace cuando llegan ---------- */
+const traer = () => { window.pedirParte?.(); window.pedirManchas?.(); window.pedirAviones?.(); window.pedirCruces?.(); window.pedirSat?.(); };
+setTimeout(traer, 2500);
+let firma = '';
+setInterval(() => {
+  if (actual < 0 || document.hidden) return;
+  const f = [parteDe()?.hecho, window.manchasVivas?.().estado, window.proteoAlertas?.().avion.estado, cruces().length > 0, !!window.proteoSat?.().sat].join();
+  if (f === firma) return;
+  firma = f;
+  if (!ficha.hidden) return;
+  if (['fichapais', 'parte'].includes(ESCENAS[actual].k)) rehacer(500); else if (ESCENAS[actual].k !== 'comparar') ponerLectura();
+}, 4000);
+window.proteoLectura = {perfil, atencion, capacidad, ANALISIS, aguasDe, irConPais, CON_MAR, nombre};
+})();
+/* ---------- la barra de pantallas, la superficie de todos los países y las capas que llevan a algo ----------
+   (lo agrega la plataforma) */
+(() => {
+/* la portada final invitaba a entrar a la plataforma en la que ya se está */
+const fin = ESCENAS.findIndex(e => e.k === 'entrar');
+if (fin >= 0) ESCENAS.splice(fin, 1);
+
+/* ================= barra: flechas, rueda y el índice de todas las pantallas ================= */
+const guion = $('#guion');
+const nuevo = (clase, texto, rotulo, alTocar) => { const b = document.createElement('button'); b.type = 'button'; b.className = clase; b.textContent = texto; b.setAttribute('aria-label', rotulo); b.title = rotulo; b.onclick = alTocar; return b; };
+const correr = d => guion.scrollBy({left: d * guion.clientWidth * .7, behavior: 'smooth'});
+const izq = nuevo('flecha', '‹', 'Ver las pantallas de la izquierda', () => correr(-1));
+const der = nuevo('flecha', '›', 'Ver las pantallas de la derecha', () => correr(1));
+const todas = nuevo('flecha todas', '☰', 'Ver todas las pantallas', () => { menu.hidden = !menu.hidden; if (!menu.hidden) armarMenu(); });
+guion.before(todas, izq);
+guion.after(der);
+const bordes = () => { izq.disabled = guion.scrollLeft < 4; der.disabled = guion.scrollLeft > guion.scrollWidth - guion.clientWidth - 4; };
+guion.addEventListener('scroll', bordes, {passive: true});
+new ResizeObserver(bordes).observe(guion);
+new MutationObserver(bordes).observe(guion, {childList: true});
+guion.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { guion.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});
+
+const GRUPOS = [['Lo que pasa ahora', ['parte', 'cruces', 'alertas', 'semana', 'trafico', 'extra']], ['Por país', ['fichapais', 'comparar', 'vigilancia', 'milla']],
+  ['El territorio', ['quien', 'cuanto', 'capas', 'disputas', 'antartida']], ['Infraestructura', ['puertos', 'ajenos', 'bases', 'cables', 'satelite']], ['Delitos y riesgos', ['flujos', 'incidentes', 'cobertura']]];
+const menu = document.createElement('nav');
+menu.id = 'indice'; menu.hidden = true; menu.setAttribute('aria-label', 'Todas las pantallas');
+$('#escenario').append(menu);
+function armarMenu() {
+  const puestas = new Set(GRUPOS.flatMap(g => g[1]));
+  const grupos = [...GRUPOS, ['Otras', ESCENAS.map(e => e.k).filter(k => !puestas.has(k))]];
+  menu.innerHTML = grupos.map(([t, ks]) => { const v = ks.map(k => ESCENAS.findIndex(e => e.k === k)).filter(i => i >= 0); return v.length ? `<div><h4>${t}<\/h4>${v.map(i => `<button type="button" data-n="${i}"${i === actual ? ' aria-current="true"' : ''}>${ESCENAS[i].nombre}<\/button>`).join('')}<\/div>` : ''; }).join('');
+  menu.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { menu.hidden = true; ir(+b.dataset.n, true); });
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true; });
+document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== todas) menu.hidden = true; });
+
+/* ================= superficie: todos los países ================= */
+const total = q => q.libre + q.disp;
+const E = ESCENAS.find(e => e.k === 'cuanto');
+let marcado = null;
+function todosLosMares() {
+  const lista = movil() ? RANKING.slice(0, 8) : RANKING, L = [], r = azar(29), n = lista.length, ancho = movil() ? 340 : 660, alto = movil() ? 380 : 330, paso = ancho / n, max = total(RANKING[0]);
+  const por = Math.floor((movil() ? 17000 : 40000) / n), girar = (a, b) => [a * .83 + b * .56, -a * .56 + b * .83];
+  barras = lista.map((q, i) => {
+    const x = -ancho / 2 + paso * (i + .5), t = total(q), h = t / max * alto, y0 = -alto / 2, corte = y0 + q.libre / max * alto, w = paso * .58;
+    const c = marcado === q.iso ? C.naranja : COLOR[q.iso], cuantos = Math.floor(por * (.25 + .75 * t / max));
+    for (let k = 0; k < cuantos; k++) {
+      const y = y0 + r() * h, ocup = y > corte, cara = r();
+      const u = (r() - .5) * w, lado = cara < .5 ? (r() < .5 ? -w / 2 : w / 2) : u, fondo = cara < .5 ? u : (r() < .5 ? -w / 2 : w / 2), [X, Z] = girar(lado, fondo);
+      L.push([x + X, y, Z, ocup ? mez(c, C.blanco, .62) : c, .34 + r() * .5, 2 + r() * 2]);
+    }
+    for (let k = 0; k < 60; k++) { const u = k / 60 * 4, e = Math.floor(u), f = u - e; const p = [[f, 0], [1, f], [1 - f, 1], [0, 1 - f]][e]; const [X, Z] = girar(-w / 2 + p[0] * w, -w / 2 + p[1] * w); L.push([x + X, y0 + h, Z, C.blanco, .95, 2.4]); }
+    return {iso: q.iso, x, y0, y1: y0 + h, total: t, disp: q.disp};
+  });
+  return L;
+}
+E.forma = todosLosMares;
+E.cam = juego({cx: 0, cy: -14, ancho: 700, alto: 490, pitch: -.14, ox: .32, horizonte: .22, zonaW: .55, zonaH: .72, vaiven: .03}, {ox: 0, oy: .18, ancho: 370, alto: 470, zonaW: 1, zonaH: .52, vaiven: .04});
+/* con treinta columnas, las siglas y las cifras van en dos alturas para que no se pisen */
+E.rotulos = () => movil() ? barras.flatMap((b, i) => [[b.iso, b.x, b.y0 - (i % 2 ? 44 : 24), 0, 'sig'], [millones(b.total), b.x, b.y1 + (i % 2 ? 36 : 14), 0, 'valor sig']])
+  : barras.flatMap((b, i) => [[b.iso, b.x, b.y0 - (i % 2 ? 30 : 14), 0, 'sig'], ...(i < 10 ? [[millones(b.total), b.x, b.y1 + (i % 2 ? 30 : 14), 0, 'valor sig']] : [])]);
+E.texto = () => {
+  const max = total(RANKING[0]), suma = RANKING.reduce((s, q) => s + total(q), 0);
+  return `<p class="kicker">Zona económica exclusiva · ${RANKING.length} países con mar<\/p>${titulo('Superficie <em>marítima<\/em>')}
+  <p class="cifra"><b data-c="${suma / 1e6}" data-dec="1">0<\/b><small>millones de km² entre todos; ${esc(D.nombres[RANKING[0].iso])} es el primero<\/small><\/p>
+  <ol class="rank">${RANKING.map((q, i) => `<li><button type="button" data-mar="${q.iso}" aria-pressed="${marcado === q.iso}"><i>${i + 1}<\/i><img src="${D.banderas[q.iso]}" alt=""><span>${esc(D.nombres[q.iso])}<u style="width:${Math.max(1, total(q) / max * 100)}%"><\/u><\/span><b>${miles(total(q))}<\/b><\/button><\/li>`).join('')}<\/ol>
+  <p class="nota">En km². Toque un país o una columna. La parte clara de la columna argentina es mar bajo ocupación británica.<\/p>`;
+};
+const enlazarS = enlazar;
+enlazar = () => {
+  enlazarS();
+  panel.querySelectorAll('[data-mar]').forEach(b => b.onclick = () => {
+    detener(); marcado = b.dataset.mar;
+    const y = panel.querySelector('.rank').scrollTop;
+    rehacer(600); panel.querySelector('.rank').scrollTop = y;
+    fichaMar(marcado);
+  });
+};
+
+/* ================= capas: cada una abre su lectura y lleva a sus pantallas ================= */
+const nf = v => miles(Math.round(v));
+const suma = f => Object.keys(R.fichas).reduce((s, i) => s + (f(R.fichas[i]) || 0), 0);
+const li = v => `<ul class="lec-l">${v.map(t => `<li><span>${t}<\/span><\/li>`).join('')}<\/ul>`;
+const lleva = ks => `<p class="que">${ks.map(k => { const e = ESCENAS.find(x => x.k === k); return e ? `<button type="button" class="chip" data-lir="${k}">${e.nombre}<\/button>` : ''; }).join(' ')}<\/p>`;
+const CUERPO = [
+  () => li([`${nf(suma(f => f.mar + f.ocupado))} km² de mar entre ${RANKING.length} países.`, `${nf(suma(f => f.ocupado))} km² de mar argentino bajo ocupación británica.`]) + lleva(['quien', 'cuanto', 'comparar', 'milla']),
+  () => li([`${D.zonas.filter(z => ['ocupada', 'comun', 'superpuesta'].includes(z.t)).length} zonas ocupadas, superpuestas o administradas en común.`, `Acuerdo de Alta Mar: ratificado por ${Object.values(R.fichas).filter(f => f.mar && f.altamar?.[0] === 'R').length} países con mar.`]) + lleva(['disputas', 'comparar', 'antartida']),
+  () => { const de = BARCOS.filter(b => b.e === 1 || b.e === 2); return li([`${nf(BARCOS.length)} barcos con señal; ${nf(de.length)} de banderas de fuera de América.`, `${nf(BARCOS.filter(b => ['CN', 'HK', 'MO'].includes(b.f)).length)} de China o Hong Kong.`, `${R.rutas.length} rutas ilícitas por agua publicadas en SIWA.`]) + lleva(['trafico', 'extra', 'flujos', 'milla']); },
+  () => li([`${nf(D.incidentes.filas.length)} hechos con migrantes muertos o desaparecidos desde 2014.`, `${nf(D.pirateria.filas.length)} robos y asaltos elegidos desde 2018.`, `${nf(window.manchasVivas?.().filas.length || 0)} manchas en el agua en los últimos diez días.`, `${nf((window.proteoCruces?.() || []).filter(c => c.nivel === 'alta').length)} cruces de prioridad alta ahora.`]) + lleva(['incidentes', 'alertas', 'cruces', 'semana']),
+  () => li([`${nf(D.obras.filter(o => o[4] === 0).length)} puertos y ${nf(D.obras.filter(o => o[4] === 1).length)} astilleros.`, `${nf(new Set((D.puertosExtra || []).filter(p => ['operativo', 'en obra', 'en disputa'].includes(p.estado)).map(p => p.pais + p.puerto)).size)} puertos con actor de fuera de América.`, `${nf(D.bases.length)} instalaciones militares y ${nf(new Set(D.cables.tramos.map(t => t[0]).filter(Boolean)).size)} cables submarinos con nombre.`]) + lleva(['puertos', 'ajenos', 'bases', 'cables', 'satelite', 'vigilancia'])];
+CAPAS[4][1] = 'Puertos, astilleros, puertos con actor de fuera de América, bases, cables submarinos y pasos.';
+const fichaCapaAntes = fichaCapa;
+fichaCapa = i => { fichaCapaAntes(i); ficha.insertAdjacentHTML('beforeend', `<div class="lec"><h4>Qué muestra hoy<\/h4>${CUERPO[i]()}<\/div>`); };
+
+/* en el teléfono, la superficie deja libre el botón del analista */
+const encuadreAntes = encuadre;
+encuadre = () => {
+  const c = encuadreAntes();
+  if (movil() && ESCENAS[actual].k === 'cuanto') { const arriba = 126, abajo = panel.offsetTop - 26; c.zonaH = Math.max(.22, (abajo - arriba) / M.H); c.oy = 1 - (arriba + abajo) / M.H; }
+  return c;
+};
+})();
+/* ---------- ir a una zona, un país, un barco, un puerto o una coordenada (lo agrega la plataforma) ----------
+   Un botón siempre a mano abre los accesos; lo elegido se centra y se acerca en la pantalla en la que se está
+   o, si esa no tiene mapa, en la que corresponde. */
+(() => {
+/* [nombre, longitud, latitud, ancho de la vista en unidades del mapa: unas diez por grado] */
+const ZONAS = [['Mar austral', -62, -52.5, 270], ['Islas Malvinas', -59.5, -51.7, 110], ['Milla 201 argentina', -59, -45, 190], ['Río de la Plata', -56, -35.6, 90],
+  ['Magallanes y sur de Chile', -73, -52, 200], ['Frente al Perú', -80, -13, 220], ['Galápagos', -90, -0.6, 130], ['Panamá', -80, 9, 90], ['Caribe', -72, 16, 350],
+  ['Golfo de México', -91, 23, 260], ['Guayana y Esequibo', -57, 8, 130], ['Sudeste de Brasil', -43, -24, 220]];
+const sin = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const coma = v => Math.abs(v).toFixed(3).replace('.', ',');
+const posicion = (lat, lon) => `${coma(lat)}° ${lat < 0 ? 'S' : 'N'}, ${coma(lon)}° ${lon < 0 ? 'O' : 'E'}`;
+
+/* lleva la vista a un punto. Si la pantalla no tiene mapa acercable, pasa primero a la que corresponde */
+function llevar(lon, lat, ancho, pantalla = 'trafico', despues) {
+  menu.hidden = true;
+  const mueve = () => {
+    const base = ESCENAS[actual].cam().ancho * zoomActual().z, [x, y] = WL(lon, lat);
+    enfocar(x, y, base / ancho);
+    despues?.();
+  };
+  detener();
+  const antes = zoomActual().z;
+  enfocar(...WL(lon, lat), Math.max(1.01, antes));
+  if (zoomActual().z > 1) return mueve();                       // esta pantalla se puede acercar
+  ir(ESCENAS.findIndex(e => e.k === pantalla), true);
+  setTimeout(mueve, 500);
+}
+function paisA(iso) {
+  const l = D.cobertura.celdas.filter(c => D.cobertura.isos[c[2]] === iso).map(c => WL(c[0] / 100, c[1] / 100));
+  if (!l.length) return;
+  const xs = l.map(p => p[0]), ys = l.map(p => p[1]);
+  const lon = D.cobertura.celdas.filter(c => D.cobertura.isos[c[2]] === iso).reduce((s, c, _, v) => s + c[0] / 100 / v.length, 0);
+  const lat = D.cobertura.celdas.filter(c => D.cobertura.isos[c[2]] === iso).reduce((s, c, _, v) => s + c[1] / 100 / v.length, 0);
+  llevar(lon, lat, Math.max(90, (Math.max(...xs) - Math.min(...xs)) * 1.15, (Math.max(...ys) - Math.min(...ys)) * 1.3));
+}
+
+const boton = document.createElement('button');
+boton.type = 'button'; boton.id = 'ir'; boton.textContent = '⌖'; boton.title = 'Ir a una zona, país, barco o puerto'; boton.setAttribute('aria-label', boton.title);
+const menu = document.createElement('div');
+menu.id = 'ir-menu'; menu.hidden = true; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Ir a');
+$('#escenario').append(boton, menu);
+const paises = [...new Set(D.cobertura.isos)].filter(i => D.nombres[i]).sort((a, b) => D.nombres[a].localeCompare(D.nombres[b], 'es'));
+menu.innerHTML = `<input type="search" id="ir-buscar" placeholder="Barco, MMSI, puerto, base o coordenada" aria-label="Buscar un punto" autocomplete="off">
+  <div id="ir-res"><\/div><h4>Zonas<\/h4><div class="ir-z">${ZONAS.map(([n], i) => `<button type="button" class="chip" data-iz="${i}">${n}<\/button>`).join('')}<\/div>
+  <h4>País<\/h4><select id="ir-pais" aria-label="Elegir país"><option value="">Elegir país…<\/option>${paises.map(i => `<option value="${i}">${esc(D.nombres[i])}<\/option>`).join('')}<\/select>
+  <p class="nota">También se acerca con la rueda o con dos dedos, con doble toque sobre el mapa y con los botones + y −. La casa vuelve a la vista completa.<\/p>`;
+boton.onclick = () => { detener(); menu.hidden = !menu.hidden; if (!menu.hidden && !movil()) menu.querySelector('#ir-buscar').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true; });
+document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== boton) menu.hidden = true; });
+menu.querySelector('#ir-pais').onchange = e => { if (e.target.value) paisA(e.target.value); e.target.value = ''; };
+
+/* ---------- el buscador ---------- */
+let hallados = [];
+/* "-52,5 -62" o "52.5 S, 62 O": primero la latitud */
+function coordenada(t) {
+  const m = t.trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*°?\s*([NSns])?[\s;,/]+(-?\d{1,3}(?:[.,]\d+)?)\s*°?\s*([OoWwEe])?$/);
+  if (!m) return null;
+  let lat = +m[1].replace(',', '.'), lon = +m[3].replace(',', '.');
+  if (/s/i.test(m[2] || '')) lat = -Math.abs(lat);
+  if (/[ow]/i.test(m[4] || '')) lon = -Math.abs(lon);
+  return Math.abs(lat) <= 80 && lon > -130 && lon < 10 ? {lat, lon} : null;
+}
+function buscar(texto) {
+  const t = sin(texto).trim(), h = [];
+  const c = coordenada(texto);
+  if (c) h.push({que: 'Coordenada', nombre: posicion(c.lat, c.lon), al: () => llevar(c.lon, c.lat, 90)});
+  if (t.length < 3) return h;
+  BARCOS.filter(b => sin(b.n).includes(t) || String(b.mmsi).startsWith(t)).slice(0, 6)
+    .forEach(b => h.push({que: `Barco · ${b.bandera}`, nombre: b.n, al: () => llevar(b.lon, b.lat, 45, 'trafico', () => setTimeout(() => fichaBarco(b), 350))}));
+  paises.filter(i => sin(D.nombres[i]).includes(t)).slice(0, 3).forEach(i => h.push({que: 'País', nombre: D.nombres[i], al: () => paisA(i)}));
+  ZONAS.filter(([n]) => sin(n).includes(t)).forEach(([n, lo, la, a]) => h.push({que: 'Zona', nombre: n, al: () => llevar(lo, la, a)}));
+  D.obras.filter(o => o[0] && sin(o[0]).includes(t)).slice(0, 5).forEach(o => h.push({que: `${['Puerto', 'Astillero', 'Varadero'][o[4]]} · ${D.nombres[o[1]] || o[1]}`, nombre: o[0], al: () => llevar(o[2], o[3], 45, 'puertos')}));
+  D.bases.filter(b => b[0] && sin(b[0]).includes(t)).slice(0, 5).forEach(b => h.push({que: `Base · ${D.nombres[b[1]] || b[1]}`, nombre: b[0], al: () => llevar(b[2], b[3], 45, 'bases')}));
+  const vistos = new Set();
+  (D.puertosExtra || []).filter(p => sin(p.puerto).includes(t) && !vistos.has(p.puerto) && vistos.add(p.puerto)).slice(0, 4)
+    .forEach(p => h.push({que: 'Puerto con actor de afuera', nombre: p.puerto, al: () => llevar(p.lon, p.lat, 60, 'ajenos')}));
+  return h;
+}
+const res = menu.querySelector('#ir-res'), campo = menu.querySelector('#ir-buscar');
+campo.oninput = () => {
+  hallados = buscar(campo.value);
+  res.innerHTML = hallados.map((h, i) => `<button type="button" data-ih="${i}"><b>${esc(h.nombre)}<\/b><small>${esc(h.que)}<\/small><\/button>`).join('') || (campo.value.trim().length > 2 ? '<p class="nota">No aparece. Los barcos que no emiten señal ahora no están en esta búsqueda.<\/p>' : '');
+};
+campo.onkeydown = e => { if (e.key === 'Enter' && hallados[0]) hallados[0].al(); };
+menu.addEventListener('click', e => {
+  const z = e.target.closest('[data-iz]'), h = e.target.closest('[data-ih]');
+  if (z) { const [, lo, la, a] = ZONAS[+z.dataset.iz]; llevar(lo, la, a); }
+  else if (h) hallados[+h.dataset.ih].al();
+});
+
+/* desde cualquier ficha, y con doble toque sobre el mapa */
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-acercar]');
+  if (!b) return;
+  const [lon, lat] = b.dataset.acercar.split(',').map(Number);
+  llevar(lon, lat, 40);
+});
+cv.addEventListener('dblclick', e => {
+  if (actual < 0) return;
+  const py = e.clientY - $('#escenario').getBoundingClientRect().top, z = zoomActual().z, [x, y] = M.suelo(e.clientX, py);
+  detener(); enfocar(x, y, z * 2.5);
+});
+window.proteoIr = {llevar, paisA, buscar, ZONAS};
+})();
+/* ---------- lo que se ve por otra vía donde no llegan las antenas (lo agrega la plataforma) ----------
+   Posiciones tomadas por satélite, ecos de radar, encuentros y merodeos (Global Fishing Watch, uso no comercial),
+   plataformas fijas vistas por radar, boyas y barcos que informan el tiempo, y avisos a navegantes. Cada cosa
+   con su fecha: casi todo llega con días de atraso y se dice. */
+(() => {
+const RAIZ = 'https://raw.githubusercontent.com/fundacion-sherman-kent/proteo/vivo-gfw/';
+const nf = v => miles(Math.round(v));
+const corta = f => f ? String(f).slice(0, 10).split('-').reverse().join('/') : 'sin fecha';
+const coma = v => Math.abs(v).toFixed(3).replace('.', ',');
+const posicion = (lat, lon) => `${coma(lat)}° ${lat < 0 ? 'S' : 'N'}, ${coma(lon)}° ${lon < 0 ? 'O' : 'E'}`;
+const clave = (lon, lat) => `${Math.floor(lon * 2)},${Math.floor(lat * 2)}`;
+const bandera3 = c => ({CHN: 'China', HKG: 'Hong Kong', TWN: 'Taiwán', RUS: 'Rusia', IRN: 'Irán', KOR: 'Corea del Sur', JPN: 'Japón', ESP: 'España', PRT: 'Portugal', PAN: 'Panamá', LBR: 'Liberia', MHL: 'Islas Marshall', GBR: 'Reino Unido', FLK: 'Islas Malvinas', USA: 'Estados Unidos', VUT: 'Vanuatu'}[c] || D.nombres[c] || c || 'sin dato');
+const GFW = '<a href="https://globalfishingwatch.org" target="_blank" rel="noopener noreferrer">Powered by Global Fishing Watch<\/a>';
+
+let mar = null, pedido = 0;
+function pedirMar() {
+  if (Date.now() - pedido < 6 * 36e5) return;
+  pedido = Date.now();
+  fetch(RAIZ + 'mar.json', {credentials: 'omit', referrerPolicy: 'no-referrer'}).then(r => r.ok ? r.json() : null).then(j => {
+    if (j && Date.now() / 1000 - j.hora < 6 * 86400) { mar = j; rehecho(); }
+  }).catch(() => {});
+}
+const pedirOtras = () => { pedirMar(); window.pedirCruces?.(); window.pedirSat?.(); window.pedirBoyas?.(); };
+
+/* cada fuente, con la misma forma: dónde, de cuándo y qué dice */
+function fuentes() {
+  const g = window.proteoGFW?.(), s = window.proteoSat?.().mar, boya = window.proteoAlertas?.().boya.filas || [], hoy = new Date().toISOString().slice(0, 10);
+  const plat = s ? (s.todas ? s.todas.map(([lat, lon, iso, tipo]) => ({lat, lon, iso, tipo})) : s.nuevas) : [];
+  return [
+    {k: 'sat', nombre: 'Barcos vistos por satélite', color: '#BA66EC', fecha: mar ? `del ${corta(mar.desde)} al ${corta(mar.hasta)}` : null,
+      l: (mar?.celdas || []).map(([lat, lon, horas, b]) => ({lat, lon, horas, b}))},
+    {k: 'radar', nombre: 'Ecos de radar sin señal', color: '#FFFFFF', fecha: g ? `del ${corta(g.desde)} al ${corta(g.hasta)}` : null,
+      l: (g?.radar || []).map(([lat, lon, n, ultima]) => ({lat, lon, n, ultima}))},
+    {k: 'hecho', nombre: 'Encuentros y merodeos', color: '#FB6500', fecha: g ? `del ${corta(g.desde)} al ${corta(g.hasta)}` : null,
+      l: [...(g?.encuentros || []).map(([lat, lon, dia, horas, a, b]) => ({lat, lon, dia, horas, barcos: [a, b]})), ...(g?.merodeo || []).map(([lat, lon, dia, horas, a]) => ({lat, lon, dia, horas, barcos: [a]}))]},
+    {k: 'plat', nombre: s && !s.todas ? 'Plataformas nuevas en el mar' : 'Plataformas en el mar', color: '#C6C6C5', fecha: s ? `radar hasta el ${corta(s.hasta)}` : null, l: plat},
+    {k: 'boya', nombre: 'Boyas y barcos que informan el tiempo', color: '#667B89', fecha: boya.length ? 'últimos 30 días' : null, l: boya},
+    {k: 'aviso', nombre: 'Avisos a navegantes', color: '#FB6500', fecha: 'vigentes', l: D.avisos.filas.filter(a => !a.vence || a.vence >= hoy)}];
+}
+const apagadas = new Set();
+const CELDAS = D.cobertura.celdas.map(([lo, la, p, lejos]) => ({lon: lo / 100, lat: la / 100, iso: D.cobertura.isos[p], lejos: !!lejos, area: Math.cos(la / 100 * Math.PI / 180)}));
+function vistas(f = fuentes()) {
+  const s = new Set();
+  f.forEach(x => { if (x.k !== 'aviso') x.l.forEach(p => s.add(clave(p.lon, p.lat))); });
+  return s;
+}
+/* qué parte del mar sin antena tiene algo visto por otra vía */
+function resumen(iso) {
+  const f = fuentes(), v = vistas(f), l = CELDAS.filter(c => c.lejos && (!iso || c.iso === iso));
+  const total = l.reduce((s, c) => s + c.area, 0), con = l.filter(c => v.has(clave(c.lon, c.lat))).reduce((s, c) => s + c.area, 0);
+  return {pct: total ? Math.round(con / total * 100) : null, fuentes: f};
+}
+window.proteoOtraVia = iso => {
+  const r = resumen(iso);
+  return r.pct ? `Por otra vía (satélite, radar y registros) hay algo visto en el ${r.pct} % de sus aguas sin antena, con días de atraso.` : null;
+};
+
+/* ---------- en la pantalla "Lo que no se ve" ---------- */
+let marcas = [];
+function dibujar() {
+  if (ahora < apareceEn - 1200) return;
+  const chico = movil() ? .75 : 1, cerca = Math.min(2.2, Math.max(1, 450 / M.cam.ancho));
+  marcas = [];
+  ctx2.save(); ctx2.globalCompositeOperation = 'source-over';
+  fuentes().filter(x => !apagadas.has(x.k)).forEach(f => {
+    ctx2.fillStyle = f.color; ctx2.strokeStyle = f.color; ctx2.lineWidth = 1.4 * chico;
+    f.l.forEach(p => {
+      const [X, Y] = WL(p.lon, p.lat), [a, b] = M.proyectar(X, Y, 2);
+      if (!enPantalla(a, b)) return;
+      marcas.push({a, b, f, p});
+      const t = chico * cerca;
+      if (f.k === 'sat') { ctx2.globalAlpha = .55; ctx2.beginPath(); ctx2.arc(a, b, (1 + Math.min(2.4, Math.log10(p.horas + 1))) * t, 0, 6.2832); ctx2.fill(); }
+      else if (f.k === 'radar') { ctx2.globalAlpha = .75; ctx2.beginPath(); ctx2.moveTo(a - 2.6 * t, b); ctx2.lineTo(a + 2.6 * t, b); ctx2.moveTo(a, b - 2.6 * t); ctx2.lineTo(a, b + 2.6 * t); ctx2.stroke(); }
+      else if (f.k === 'hecho') { ctx2.globalAlpha = .9; ctx2.beginPath(); ctx2.moveTo(a, b - 2.8 * t); ctx2.lineTo(a + 2.5 * t, b); ctx2.lineTo(a, b + 2.8 * t); ctx2.lineTo(a - 2.5 * t, b); ctx2.closePath(); ctx2.stroke(); }
+      else if (f.k === 'plat') { ctx2.globalAlpha = .8; ctx2.fillRect(a - 1.6 * t, b - 1.6 * t, 3.2 * t, 3.2 * t); }
+      else { ctx2.globalAlpha = .9; ctx2.beginPath(); ctx2.arc(a, b, 3.4 * t, 0, 6.2832); ctx2.stroke(); }
+    });
+  });
+  ctx2.restore(); ctx2.globalAlpha = 1;
+}
+function ficharMarca(m) {
+  const p = m.p, fila = (k, v) => `<dt>${k}<\/dt><dd>${v}<\/dd>`;
+  const cuerpo = {
+    sat: () => fila('Horas de barcos en la celda', nf(p.horas)) + fila('Banderas', p.b.map(([c, h]) => `${esc(bandera3(c))} (${nf(h)} h)`).join(', ')) + fila('Período', esc(m.f.fecha)),
+    radar: () => fila('Ecos que no coinciden con ninguna señal', nf(p.n)) + fila('El último', corta(p.ultima)),
+    hecho: () => fila('Qué se vio', p.barcos.length > 1 ? 'Encuentro de dos barcos' : 'Un barco dando vueltas') + fila('Duración', p.horas > 720 ? `${nf(Math.round(p.horas / 24))} días en el lugar: suele ser una plataforma o depósito flotante` : `${nf(p.horas)} horas`) + fila('Fecha', corta(p.dia)) + fila('Barcos', p.barcos.map(b => `${esc(b?.[0] || 'Sin nombre')} (${esc(bandera3(b?.[1]))})`).join('<br>')),
+    plat: () => fila('Tipo', {oil: 'Petróleo o gas', wind: 'Eólica'}[p.tipo] || 'Sin identificar') + fila('Visto por', 'radar satelital'),
+    boya: () => fila('Identificador', esc(p.ref || 'Sin dato')) + fila('Programa', esc(p.programa || 'Sin dato')) + fila('Último informe', corta(p.fecha)),
+    aviso: () => fila('Emitió', esc(p.emisor)) + fila('Qué dice', esc(p.resumen)) + fila('Fecha', corta(p.emitido))
+  }[m.f.k]();
+  abrirFicha(`<p class="tipo">${esc(m.f.nombre)}<\/p><h3 class="chico">${posicion(p.lat, p.lon)}<\/h3><dl>${cuerpo}<\/dl>${['sat', 'radar', 'hecho', 'plat'].includes(m.f.k) ? `<p class="que">${GFW}<\/p>` : ''}`);
+  sumarAlrededor(p.lon, p.lat);
+}
+function ponerPanel() {
+  if (actual < 0 || ESCENAS[actual].k !== 'cobertura') return;
+  panel.querySelector('.otra')?.remove();
+  const iso = panel.querySelector('[data-cobpais]')?.value || null, r = resumen(iso);
+  const al = panel.querySelector('[data-cobpais]')?.closest('p') || panel.querySelector('.cifra');
+  if (!al) return;
+  al.insertAdjacentHTML('beforebegin', `<div class="otra">
+    <p class="que">${r.pct == null ? '' : r.pct ? `<b>En el ${r.pct} % del mar sin antena hay algo visto por otra vía.<\/b>` : 'Las fuentes por otra vía todavía se están trayendo.'}<\/p>
+    <ul>${r.fuentes.map(f => `<li><button type="button" data-otra="${f.k}" aria-pressed="${!apagadas.has(f.k)}"><i style="background:${f.color}"><\/i><span>${f.nombre}<small>${f.fecha || (f.k === 'sat' ? 'todavía no llegó' : 'trayendo')}<\/small><\/span><b>${f.l.length ? nf(f.l.length) : '—'}<\/b><\/button><\/li>`).join('')}<\/ul>
+    <p class="chips">${[['Mar austral', -62, -52.5, 270], ['Milla 201', -59, -45, 190], ['Frente a Chile', -76, -38, 260]].map(([n, lo, la, a]) => `<button type="button" class="chip" data-otrazona="${lo},${la},${a}">${n}<\/button>`).join('')}<\/p>
+    <p class="nota">Toque una marca. Atraso: satélite unos 4 días; radar, encuentros y merodeos, varios; las plataformas, meses. ${GFW}.<\/p><\/div>`);
+  panel.querySelectorAll('[data-otra]').forEach(b => b.onclick = () => { detener(); apagadas.has(b.dataset.otra) ? apagadas.delete(b.dataset.otra) : apagadas.add(b.dataset.otra); ponerPanel(); });
+  panel.querySelectorAll('[data-otrazona]').forEach(b => b.onclick = () => {
+    detener(); const [lo, la, a] = b.dataset.otrazona.split(',').map(Number), [x, y] = WL(lo, la);
+    enfocar(x, y, ESCENAS[actual].cam().ancho * zoomActual().z / a);
+  });
+  panel.classList.add('alto');
+}
+let firma = '';
+function rehecho() { if (actual >= 0 && ESCENAS[actual].k === 'cobertura' && ficha.hidden) ponerPanel(); }
+setInterval(() => {
+  if (actual < 0 || document.hidden || ESCENAS[actual].k !== 'cobertura') return;
+  const f = fuentes().map(x => x.l.length).join();
+  if (f !== firma) { firma = f; rehecho(); }
+}, 3000);
+const enlazarO = enlazar;
+enlazar = () => { enlazarO(); if (ESCENAS[actual].k === 'cobertura') { pedirOtras(); ponerPanel(); } };
+const chispasO = pintarChispas;
+pintarChispas = () => { chispasO(); if (ESCENAS[actual].k === 'cobertura') dibujar(); };
+const tocarO = tocarRegion;
+tocarRegion = (k, px, py) => {
+  if (k !== 'cobertura') return tocarO(k, px, py);
+  let mejor = null, d = 11;
+  marcas.forEach(m => { const q = Math.hypot(m.a - px, m.b - py); if (q < d) { d = q; mejor = m; } });
+  mejor ? ficharMarca(mejor) : tocarO(k, px, py);
+};
+})();
+/* ---------- Guía FUSK: el ayudante de navegación de las plataformas de la Fundación ----------
+   Pieza común, sin dependencias y sin costo: entiende el pedido con reglas, lleva a la pantalla y responde solo con
+   los datos que la plataforma le entrega. Nunca inventa: si no entiende, lo dice y ofrece caminos.
+   Trae además un reconocedor propio (GuiaFUSKAprender) que entiende pedidos escritos de otra forma o con errores:
+   corre en cualquier teléfono y navegador, sin descargar nada, sin clave y sin costo.
+
+   Uso:  GuiaFUSK({nombre, saludo, sugerencias: [texto], responder(pedido) -> {texto, datos: [texto], acciones: [[rótulo, función]]},
+                   contenedor, antesDeAbrir})
+   "texto" y "datos" son HTML armado por la plataforma, con lo ajeno ya escapado. */
+/* reconocedor propio: compara el pedido con ejemplos, por trozos de palabras, así tolera errores de tipeo.
+   Aprende en el momento, pesa nada, corre en cualquier navegador y no inventa: solo elige entre lo que ya existe. */
+window.GuiaFUSKAprender = ejemplos => {
+  const limpio = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim();
+  const trozos = t => { const c = {}; limpio(t).split(' ').filter(Boolean).forEach(p => { const q = `^${p}$`; c['p:' + p] = (c['p:' + p] || 0) + 2; for (let n = 3; n <= 4; n++) for (let i = 0; i + n <= q.length; i++) { const g = q.slice(i, i + n); c[g] = (c[g] || 0) + 1; } }); return c; };
+  const casos = Object.entries(ejemplos).flatMap(([k, l]) => l.map(t => ({k, v: trozos(t)}))), en = {};
+  casos.forEach(c => Object.keys(c.v).forEach(g => en[g] = (en[g] || 0) + 1));
+  const pesar = v => { let s = 0; const r = {}; for (const g in v) { const w = v[g] * Math.log(1 + casos.length / (1 + (en[g] || 0))); r[g] = w; s += w * w; } const n = Math.sqrt(s) || 1; for (const g in r) r[g] /= n; return r; };
+  casos.forEach(c => c.v = pesar(c.v));
+  return texto => {
+    const q = pesar(trozos(texto)), mejor = {};
+    casos.forEach(c => { let s = 0; for (const g in q) if (c.v[g]) s += q[g] * c.v[g]; if (s > (mejor[c.k] || 0)) mejor[c.k] = s; });
+    const [k, puntos] = Object.entries(mejor).sort((a, b) => b[1] - a[1])[0] || [null, 0];
+    return {k, puntos};
+  };
+};
+/* IA propia, opcional: un modelo chico y libre (multilingual-e5-small, licencia MIT) que corre en el equipo de quien
+   visita. No redacta: entiende el pedido y elige entre lo que la plataforma ya tiene. Nada de lo que se escribe sale del
+   equipo. La primera vez baja unos 165 MB y quedan guardados; si el equipo no puede, sigue el ayudante de reglas. */
+window.GuiaFUSKIA = ({ejemplos, modelo = 'Xenova/multilingual-e5-small', biblioteca = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js'}) => {
+  let sacar = null, casos = null, cargando = null;
+  const leer = () => { try { return localStorage.getItem('gf-ia'); } catch { return null; } };
+  const dejar = v => { try { localStorage.setItem('gf-ia', v); } catch { /* sin almacenamiento, se pregunta cada vez */ } };
+  const limpio = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+  const vector = async t => (await sacar('query: ' + limpio(t), {pooling: 'mean', normalize: true})).data;
+  async function cargar(avance) {
+    dejar('cargando');          /* si la pestaña se cierra sola por falta de memoria, queda esta marca y no se reintenta sola */
+    try {
+      const {pipeline, env} = await import(biblioteca);
+      env.allowLocalModels = false;
+      sacar = await pipeline('feature-extraction', modelo, {dtype: 'int8', device: 'wasm',
+        progress_callback: p => { if (p.status === 'progress' && /\.onnx$/.test(p.file)) avance?.(Math.round(p.progress)); }});
+      const listos = [];
+      for (const [k, l] of Object.entries(ejemplos)) for (const e of l) listos.push({k, v: await vector(e)});
+      casos = listos; dejar('si');
+    } catch (e) { sacar = casos = null; dejar('fallo'); throw e; }
+  }
+  return {
+    puede: () => typeof WebAssembly === 'object' && (navigator.deviceMemory || 8) >= 4,
+    lista: () => !!casos,
+    antes: leer,
+    encender: avance => (cargando ||= cargar(avance).finally(() => { cargando = null; })),
+    apagar: () => { sacar = casos = null; dejar('no'); },
+    /* los temas, del más parecido al menos parecido */
+    async ordenar(texto) {
+      const q = await vector(texto), mejor = {};
+      for (const c of casos) { let s = 0; for (let i = 0; i < q.length; i++) s += q[i] * c.v[i]; if (s > (mejor[c.k] ?? -1)) mejor[c.k] = s; }
+      return Object.entries(mejor).filter(([k]) => k !== 'otro').map(([k, puntos]) => ({k, puntos})).sort((a, b) => b.puntos - a.puntos);
+    }
+  };
+};
+window.GuiaFUSK = cfg => {
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const estilo = document.createElement('style');
+  estilo.textContent = `.gf-boton{position:absolute;right:14px;bottom:96px;z-index:7;display:flex;align-items:center;gap:8px;font:800 12.5px Inter,sans-serif;color:#fff;background:#8C00E0;border:1px solid #BA66EC;border-radius:99px;padding:9px 16px;cursor:pointer;pointer-events:auto;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.gf-caja{position:absolute;right:14px;bottom:74px;z-index:12;display:flex;flex-direction:column;width:360px;height:min(520px,calc(100% - 150px));border-radius:18px;border:1px solid rgba(186,102,236,.55);background:rgba(7,19,30,.98);color:#F9F9F7;font:500 12.5px/1.45 Inter,sans-serif;pointer-events:auto;box-shadow:0 14px 50px rgba(0,0,0,.55)}
+.gf-caja[hidden],.gf-boton[hidden]{display:none}
+.gf-cab{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(198,198,197,.2)}.gf-cab b{flex:1;font-size:13px}
+.gf-cab button{font:700 11px Inter,sans-serif;color:#F9F9F7;background:transparent;border:1px solid rgba(102,123,137,.75);border-radius:99px;padding:4px 9px;cursor:pointer}
+.gf-hilo{flex:1;overflow-y:auto;padding:12px;scrollbar-width:thin;scrollbar-color:rgba(186,102,236,.55) transparent;user-select:text}
+.gf-m{margin:0 0 10px}.gf-m.yo{margin-left:40px;background:#8C00E0;border-radius:12px 12px 2px 12px;padding:7px 11px}
+.gf-m ul{margin:6px 0 0;padding:0 0 0 16px}.gf-m li{margin:0 0 4px}.gf-m a{color:#BA66EC}.gf-m small{display:block;color:#C6C6C5;font-size:10.5px;margin-top:5px}
+.gf-ac{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.gf-ac button{font:700 11px Inter,sans-serif;color:#F9F9F7;background:rgba(0,18,30,.7);border:1px solid rgba(186,102,236,.6);border-radius:99px;padding:5px 10px;cursor:pointer}.gf-ac button:hover{background:rgba(186,102,236,.25)}
+.gf-pie{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(198,198,197,.2)}.gf-pie input{flex:1;min-width:0;font:500 13px Inter,sans-serif;color:#F9F9F7;background:#00121E;border:1px solid rgba(102,123,137,.75);border-radius:99px;padding:8px 13px}
+.gf-pie button{font:800 13px Inter,sans-serif;color:#fff;background:#8C00E0;border:0;border-radius:99px;padding:0 14px;cursor:pointer}
+.gf-ia{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid rgba(198,198,197,.2);font-size:11px;color:#C6C6C5}.gf-ia[hidden]{display:none}.gf-ia span{flex:1}
+.gf-ia button{font:700 11px Inter,sans-serif;color:#fff;background:#8C00E0;border:0;border-radius:99px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+@media (max-width:819px){.gf-boton{right:auto;left:12px;top:178px;bottom:auto;padding:0;width:34px;height:34px;justify-content:center}.gf-boton span{display:none}.gf-caja{left:8px;right:8px;bottom:64px;width:auto;height:min(72%,560px)}}`;
+  document.head.append(estilo);
+  const donde = cfg.contenedor || document.body;
+  const boton = document.createElement('button');
+  boton.type = 'button'; boton.className = 'gf-boton'; boton.innerHTML = '?<span>Ayuda para navegar<\/span>'; boton.setAttribute('aria-label', `Abrir ${cfg.nombre}`);
+  const caja = document.createElement('section');
+  caja.className = 'gf-caja'; caja.hidden = true; caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-label', cfg.nombre);
+  caja.innerHTML = `<div class="gf-cab"><b>${esc(cfg.nombre)}<\/b><button type="button" data-gf="cerrar">Cerrar<\/button><\/div>
+    <div class="gf-ia" role="status" hidden><span><\/span><button type="button" data-gf="ia"><\/button><\/div>
+    <div class="gf-hilo" aria-live="polite"><\/div>
+    <form class="gf-pie"><input type="text" maxlength="200" placeholder="Escriba lo que busca" aria-label="Su pedido" autocomplete="off"><button type="submit">Ir<\/button><\/form>`;
+  donde.append(boton, caja);
+  const hilo = caja.querySelector('.gf-hilo'), campo = caja.querySelector('input');
+
+  function decir(html, acciones = [], yo = false) {
+    const m = document.createElement('div');
+    m.className = 'gf-m' + (yo ? ' yo' : ''); m.innerHTML = html;
+    if (acciones.length) {
+      const f = document.createElement('div'); f.className = 'gf-ac';
+      acciones.forEach(([t, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { cerrar(); fn(); };      /* la conversación queda guardada para volver */ f.append(b); });
+      m.append(f);
+    }
+    hilo.append(m); hilo.scrollTop = yo ? hilo.scrollHeight : Math.max(0, m.offsetTop - hilo.offsetTop - 8);
+    return m;
+  }
+  const chips = () => (cfg.sugerencias || []).map(s => [s, () => preguntar(s)]);
+
+  /* la franja de la IA propia: solo si la plataforma la trae y el equipo puede */
+  const franja = caja.querySelector('.gf-ia'), lema = franja.querySelector('span'), llave = franja.querySelector('button');
+  const pintar = (texto, boton) => { franja.hidden = false; lema.textContent = texto; llave.hidden = !boton; llave.textContent = boton || ''; };
+  function estadoIA() {
+    if (!cfg.ia || !cfg.ia.puede()) return;
+    if (cfg.ia.lista()) return pintar('IA propia encendida: corre en su equipo.', 'Apagar');
+    const a = cfg.ia.antes();
+    if (a === 'cargando' || a === 'fallo') return pintar('La IA no terminó de cargar en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo');
+    pintar('IA propia: entiende mejor. Descarga única de unos 165 MB; conviene wifi.', 'Encender');
+  }
+  function encender() {
+    pintar('Descargando la IA propia…');
+    cfg.ia.encender(p => pintar(`Descargando la IA propia… ${p} %`))
+      .then(estadoIA, () => pintar('No se pudo encender en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo'));
+  }
+  llave.onclick = () => { if (cfg.ia.lista()) { cfg.ia.apagar(); estadoIA(); } else encender(); };
+
+  async function preguntar(texto) {
+    const t = texto.trim();
+    if (!t) return;
+    decir(esc(t), [], true);
+    let orden = null;
+    if (cfg.ia?.lista()) try { orden = await cfg.ia.ordenar(t); } catch { /* responde con las reglas */ }
+    const r = cfg.responder(t, orden) ||{texto: 'No entendí el pedido. Pruebe con un país, una zona, un barco, un puerto o un tema.', acciones: chips()};
+    decir(`${r.texto}${r.datos?.length ? `<ul>${r.datos.map(d => `<li>${d}<\/li>`).join('')}<\/ul>` : ''}`, r.acciones || []);
+  }
+  function abrir() {
+    cfg.antesDeAbrir?.();
+    caja.hidden = false; boton.hidden = true;
+    if (!hilo.children.length) decir(esc(cfg.saludo), chips());
+    estadoIA();
+    if (cfg.ia?.antes() === 'si' && !cfg.ia.lista()) encender();    /* ya la encendió antes: está guardada en el equipo */
+    if (!matchMedia('(max-width:819px)').matches) campo.focus();
+  }
+  function cerrar() { caja.hidden = true; boton.hidden = false; }
+  boton.onclick = abrir;
+  caja.querySelector('[data-gf="cerrar"]').onclick = cerrar;
+  caja.querySelector('form').onsubmit = e => { e.preventDefault(); preguntar(campo.value); campo.value = ''; };
+  caja.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') cerrar(); });
+  return {abrir, cerrar, preguntar};
+};
+/* ---------- el ayudante de Proteo: entiende el pedido, lleva a la pantalla y responde con lo cargado ----------
+   Usa la Guía FUSK (guia-fusk.js). Reglas a la vista: país, zona y tema; si no entiende, lo dice. */
+(() => {
+const L = window.proteoLectura, I = window.proteoIr;
+if (!L || !window.GuiaFUSK) return;
+const sin = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+const PAISES_T = Object.keys(D.nombres).filter(i => R.fichas[i]).map(i => [sin(D.nombres[i]), i]);
+const GENTILICIOS = {argentin: 'ARG', brasil: 'BRA', brasilen: 'BRA', chilen: 'CHL', peruan: 'PER', mexican: 'MEX', colombian: 'COL', ecuatorian: 'ECU', uruguay: 'URY', venezolan: 'VEN', cuban: 'CUB', panamen: 'PAN', paraguay: 'PRY', bolivian: 'BOL', nicaraguen: 'NIC', hondur: 'HND', guatemalte: 'GTM', dominican: 'DOM', guyan: 'GUY'};
+const ZONAS_T = [['Mar austral', /austral|mar del sur|atlantico sur/], ['Islas Malvinas', /malvinas/], ['Milla 201 argentina', /milla 201|milla doscientos uno/], ['Río de la Plata', /rio de la plata/],
+  ['Magallanes y sur de Chile', /magallanes|sur de chile|cabo de hornos|drake/], ['Galápagos', /galapagos/], ['Caribe', /caribe/], ['Golfo de México', /golfo de mexico/], ['Guayana y Esequibo', /esequibo|guayana/], ['Frente al Perú', /frente (al|a) peru/]];
+/* [expresión, pantalla, cómo se llama el tema] — gana la primera que coincide */
+const TEMAS = [
+  [/puerto.*(chin|rus|iran|extranjer|afuera)|(chin|rus|iran)\w*.*puerto/, 'ajenos', 'puertos con actores de fuera de América'],
+  [/sin antena|no se ve|sin senal|a oscuras|apagan|fantasma|satelite ais|radar/, 'cobertura', 'lo que no se ve'],
+  [/pirat|robo|asalto|secuestro|migrante|naufrag|incidente/, 'incidentes', 'incidentes'],
+  [/mancha|derrame|contamina|hidrocarburo|avion|aviso a navegantes|alerta/, 'alertas', 'alertas'],
+  [/droga|narco|cocaina|contrabando|ilicit|flujo|comercio|exporta|importa/, 'flujos', 'flujos'],
+  [/armada|guardacosta|prefectura|patrull|de guerra|medios|vigilancia|fragata|capacidad/, 'vigilancia', 'medios para vigilar'],
+  [/base/, 'bases', 'bases militares'], [/cable/, 'cables', 'cables submarinos'], [/puerto|astillero/, 'puertos', 'puertos y astilleros'],
+  [/pesca|pesquer|milla 200|doscientas millas|calamar/, 'milla', 'pesca y las 200 millas'],
+  [/china|chino|rusia|ruso|iran|extrahemisf|extranjer|de afuera/, 'extra', 'presencia de fuera de América'],
+  [/disputa|tratado|convemar|alta mar|soberania|reclamo/, 'disputas', 'disputas y tratados'],
+  [/antartida|antartico/, 'antartida', 'Antártida'], [/imagen|satelit|astillero militar/, 'satelite', 'imágenes satelitales'],
+  [/cruce|prioridad|mirar primero|urgente|peligro|riesgo/, 'cruces', 'cruces'], [/semana|que cambio/, 'semana', 'la semana'],
+  [/hoy|que pasa|novedad|parte/, 'parte', 'el parte del día'],
+  [/superficie|cuanto mar|km2|kilometro|tamano/, 'cuanto', 'la superficie marítima'], [/compar/, 'comparar', 'comparar países'],
+  [/barco|buque|embarcacion|trafico|navega/, 'trafico', 'tráfico marítimo']];
+const EXPLICA = {
+  quien: 'Muestra de quién es cada mar y los barcos que emiten señal ahora.', parte: 'Resume lo que informan las fuentes por país. Elija un país en la lista para ver su parte.',
+  capas: 'Separa el mar en cinco planos. Toque el nombre de una capa para ver qué muestra y a qué pantalla lleva.', cuanto: 'Superficie de cada país. Toque una columna o un país de la lista.',
+  comparar: 'Pone hasta tres países lado a lado.', fichapais: 'Junta todo lo de un país: qué pide atención, con qué cuenta y la hoja para guardar en PDF.',
+  disputas: 'Zonas ocupadas, superpuestas o en común, y los tratados.', trafico: 'Barcos con señal. Puede filtrar por clase y bandera, y tocar un barco.',
+  puertos: 'Puertos y astilleros; la columna es más alta cuantos más barcos hay cerca.', ajenos: 'Puertos operados, financiados o construidos por actores de fuera de América.',
+  bases: 'Instalaciones militares cargadas en mapas abiertos.', flujos: 'Rutas ilícitas publicadas en SIWA y el comercio legal.', milla: 'La línea de las 200 millas y las luces de noche.',
+  vigilancia: 'Medios declarados por cada país para cuidar sus aguas.', cobertura: 'Dónde no llegan las antenas y qué se ve ahí por satélite, radar y registros.',
+  semana: 'Lo que cambió en los últimos días.', satelite: 'Instalaciones comparadas entre dos imágenes.', cables: 'Cables submarinos y los pasos por donde se concentran.',
+  cruces: 'Coincidencias entre fuentes, ordenadas por prioridad. No son conclusiones: dicen qué comprobar.', alertas: 'Avisos, manchas, aviones militares y boyas.',
+  incidentes: 'Migrantes muertos o desaparecidos, y robos a barcos.', extra: 'Barcos de fuera de América, por bandera.', antartida: 'Instalaciones al sur de los 60 grados.'};
+
+/* ejemplos con los que aprende: castellano, y algo de portugués e inglés */
+const EJEMPLOS = {
+  parte: ['que pasa hoy', 'novedades del dia', 'que hay de nuevo', 'resumen de hoy', 'what is happening today', 'o que aconteceu hoje', 'informe diario', 'lo ultimo', 'noticias del mar', 'actualidad maritima'],
+  cruces: ['que deberia mirar primero', 'donde hay mas riesgo', 'casos sospechosos', 'algo raro', 'suspicious activity', 'atividade suspeita', 'que merece atencion', 'casos prioritarios para investigar', 'comportamiento anomalo', 'donde hay que investigar'],
+  trafico: ['cuantos barcos hay', 'buques navegando', 'embarcaciones ahora', 'ships near', 'vessel traffic', 'navios agora', 'que barcos se ven', 'movimiento maritimo en vivo', 'naves en la zona', 'posicion de los buques'],
+  extra: ['flota china', 'barcos extranjeros', 'presencia rusa', 'foreign vessels', 'navios chineses', 'actividad china en la region', 'potencias de otros continentes', 'buques rusos e iranies', 'presencia asiatica'],
+  ajenos: ['puertos chinos', 'quien maneja los puertos', 'inversion extranjera en puertos', 'chinese ports', 'portos chineses', 'terminales operadas por empresas chinas', 'muelles con dinero extranjero', 'concesiones portuarias a otros paises', 'infraestructura pagada por china'],
+  puertos: ['puertos y astilleros', 'donde estan los puertos', 'shipyards and ports', 'estaleiros', 'lista de puertos', 'diques y varaderos', 'fondeaderos', 'terminales maritimas'],
+  bases: ['bases navales', 'instalaciones militares', 'military bases', 'bases militares extranjeras', 'destacamentos militares', 'apostaderos navales', 'guarniciones en la costa', 'radares y cuarteles'],
+  vigilancia: ['cuantos buques de guerra tiene', 'armada y guardacostas', 'capacidad para patrullar', 'navy and coast guard', 'marinha e guarda costeira', 'con que medios patrulla cada pais', 'flota de guerra propia', 'lanchas y aviones de la prefectura', 'poder naval'],
+  cables: ['cables de internet bajo el mar', 'cables submarinos', 'submarine cables', 'cabos submarinos', 'conexion de internet por el oceano', 'tendido de fibra', 'amarres de cables', 'telecomunicaciones bajo el agua'],
+  milla: ['pesca ilegal', 'flota pesquera en la milla 200', 'barcos calamareros', 'illegal fishing', 'pesca ilegal no atlantico', 'barcos pesqueros al borde de la zona economica', 'depredacion de recursos', 'poteros frente a la costa', 'pesca no declarada'],
+  incidentes: ['pirateria', 'robos a barcos', 'naufragios de migrantes', 'piracy attacks', 'pirataria', 'ataques a embarcaciones', 'abordajes y asaltos', 'muertos en el mar', 'balseros perdidos'],
+  flujos: ['narcotrafico por mar', 'trafico de drogas', 'contrabando', 'a quien le vende', 'drug smuggling', 'trafico de drogas no mar', 'por donde viaja la droga', 'mercaderia ilegal', 'exportaciones por mar', 'envios clandestinos'],
+  cobertura: ['barcos que apagan la senal', 'zonas sin cobertura', 'que no se ve', 'dark vessels', 'embarcacoes sem sinal', 'buques que ocultan su posicion', 'transpondedor apagado', 'donde las antenas no llegan', 'lo que detecta el radar satelital'],
+  disputas: ['limites maritimos en disputa', 'malvinas y soberania', 'tratados del mar', 'maritime disputes', 'fronteras maritimas', 'reclamos de soberania', 'a quien pertenecen esas aguas', 'territorios ocupados'],
+  alertas: ['derrames de petroleo', 'manchas en el agua', 'aviones militares', 'oil spills', 'petroleo en el agua', 'combustible derramado', 'sobrevuelos de aviones militares', 'avisos de peligro a navegantes'],
+  satelite: ['fotos satelitales', 'imagenes de astilleros', 'satellite images', 'fotografias desde orbita', 'comparar imagenes antes y despues', 'vista aerea de obras', 'que muestra el satelite'],
+  cuanto: ['que pais tiene mas mar', 'superficie maritima', 'sea area by country', 'tamaño del mar de cada pais', 'zona economica en kilometros', 'ranking de superficie', 'quien tiene mas oceano'],
+  semana: ['que cambio esta semana', 'weekly changes', 'ultimos dias', 'balance semanal', 'que se modifico', 'evolucion reciente'],
+  antartida: ['bases en la antartida', 'antarctica', 'continente blanco', 'estaciones en el hielo', 'campamentos cientificos en el hielo'],
+  correo: ['mandame avisos al mail', 'quiero recibir alertas', 'suscribirme', 'email alerts', 'receber avisos', 'notificaciones por email', 'anotarme para recibir novedades', 'mandenme el boletin', 'que me avisen'],
+  pantalla: ['no entiendo esto', 'para que sirve esta pantalla', 'como funciona', 'help me', 'ayuda', 'como se usa', 'que puedo hacer aca', 'no encuentro lo que busco'],
+  /* lo que no es del tema, para no arrastrarlo a ninguna pantalla */
+  otro: ['recetas de cocina', 'resultados de futbol', 'contar algo gracioso', 'reparar un electrodomestico', 'signo del zodiaco', 'aprender un instrumento', 'precio del dolar', 'una pelicula para ver']};
+const APRENDE = window.GuiaFUSKAprender(EJEMPLOS);
+
+const escena = k => ESCENAS.find(e => e.k === k);
+const abrir = (k, iso) => [`Abrir ${escena(k)?.nombre || k}${iso ? ` · ${L.nombre(iso)}` : ''}`, () => L.irConPais(k, iso)];
+const planos = lista => lista.map(x => x.t);
+const opcion = k => k === 'correo' ? ['Avisos por correo', () => { location.hash = ''; location.hash = '#correo'; }]
+  : k === 'pantalla' ? ['Explicar esta pantalla', () => { window.proteoGuia.abrir(); window.proteoGuia.preguntar('¿Qué es esta pantalla?'); }] : abrir(k);
+const paisDe = t => PAISES_T.find(([n]) => new RegExp(`(^| )${n}( |$)`).test(t))?.[1] || Object.entries(GENTILICIOS).find(([r]) => new RegExp(`(^| )${r}`).test(t))?.[1] || null;
+let ultimoPais = null;
+
+function deBarco(t) {
+  const q = t.replace(/^(donde (esta|queda)( el)?|buscar|busca|ver|ir a|llevame a(l)?|el)\s+/, '').replace(/^(barco|buque|puerto|base)\s+/, '');
+  const h = I.buscar(q).filter(x => x.que !== 'Zona' && x.que !== 'País').slice(0, 4);
+  return h.length ? {texto: `Encontré ${h.length === 1 ? 'esto' : 'estos'}:`, acciones: h.map(x => [`${x.nombre} · ${x.que}`, x.al])} : null;
+}
+
+/* orden: los temas según la IA propia, si el usuario la encendió; si no, null */
+function responder(pedido, orden) {
+  const t = sin(pedido), aqui = actual >= 0 ? ESCENAS[actual].k : 'quien';
+  if (/correo|mail|suscri|boletin|avisenme|avisame/.test(t))
+    return {texto: 'Puede pedir las alertas y los cambios por correo. Solo se pide el correo, y queda anotado también en el boletín de la Fundación.', acciones: [['Pedir avisos por correo', () => { location.hash = ''; location.hash = '#correo'; }]]};
+  if (/que (es|veo|muestra) (esto|esta)|esta pantalla|explica|como (se )?(usa|leo|funciona)|que hago aca|^ayuda/.test(t))
+    return {texto: `<b>${escena(aqui)?.nombre || 'Esta pantalla'}.<\/b> ${EXPLICA[aqui] || ''}`, datos: ['La barra de abajo cambia de pantalla; el botón de tres líneas las muestra todas.', 'El botón ⌖ lleva a una zona, un país, un barco o un puerto.', 'Toque una marca del mapa para ver su ficha.'], acciones: ANALIZA(aqui) ? [['Ver el análisis de esta pantalla', () => document.querySelector(`[data-analisis="${aqui}"]`)?.click()]] : []};
+  if (/zoom|acerc|agrand|alej/.test(t))
+    return {texto: 'Use la rueda del mouse o dos dedos, haga doble toque en el mapa o los botones + y −. La casa vuelve a la vista completa. El botón ⌖ lleva directo a una zona, un país o un barco.'};
+  if (/fuente|de donde|confiable|como lo saben/.test(t))
+    return {texto: 'Cada pantalla y cada ficha nombran su fuente. La lista completa está en el botón Fuentes, arriba.', datos: ['La máquina recolecta, cuenta y ordena; no concluye.', 'La señal de los barcos llega sobre todo de antenas en la costa: mar adentro falta mucho.']};
+  if (/descarg|pdf|csv|kml|guardar|imprim/.test(t))
+    return {texto: 'La ficha de cada país se guarda como PDF, y los cruces se bajan en CSV, GeoJSON o KML.', acciones: [abrir('fichapais', ultimoPais), abrir('cruces')]};
+  if (/^(hola|buen[oa]s|gracias)/.test(t)) return {texto: 'A la orden. Pregunte por un país, una zona, un barco, un puerto o un tema.'};
+
+  let iso = paisDe(t);
+  if (!iso && /^(y |ahi|alli|ese pais|el mismo)/.test(t)) iso = ultimoPais;
+  if (iso) ultimoPais = iso;
+  const zona = ZONAS_T.find(([, r]) => r.test(t));
+  let tema = TEMAS.find(([r]) => r.test(t)), dudas = null;
+  /* si las reglas no alcanzan, o solo cayeron en lo genérico, decide la IA propia o, sin ella, el parecido de letras */
+  if (!tema || (['extra', 'trafico'].includes(tema[1]) && !/barco|buque|flota|navio|vessel|ship|embarcac/.test(t))) {
+    let elegido = null;
+    if (orden) {                                  // los cortes salen de la prueba anotada en ia/LEEME.md
+      if (orden[0].puntos >= .89) elegido = orden[0].k;
+      else if (!tema && !iso && !zona && orden[0].puntos >= .86) dudas = orden.slice(0, 3);
+    } else {
+      const p = APRENDE(t);
+      if (p.puntos >= (tema ? .42 : .3) && p.k !== 'otro') elegido = p.k;
+    }
+    if (elegido && elegido !== tema?.[1]) {
+      if (elegido === 'correo') return responder('avisos por correo');
+      if (elegido === 'pantalla') return responder('que es esta pantalla');
+      tema = TEMAS.find(x => x[1] === elegido) || tema;
+    }
+  }
+  if (dudas) return deBarco(t) || {texto: 'No estoy seguro de haber entendido. ¿Busca alguna de estas?', acciones: dudas.map(d => opcion(d.k))};
+
+  if (zona && !iso && tema) {                     // un tema en una zona: lo que dice la pantalla y cómo llegar
+    const k = tema[1], a = L.ANALISIS[k]?.(), [, lon, lat, ancho] = I.ZONAS.find(z => z[0] === zona[0]);
+    return {texto: `<b>${tema[2][0].toUpperCase() + tema[2].slice(1)} · ${zona[0]}.<\/b> ${a ? `En toda la región: ${a.titular}` : ''}`,
+      acciones: [['Ver en la zona', () => { L.irConPais(k); setTimeout(() => I.llevar(lon, lat, ancho, k), 600); }], abrir(k)]};
+  }
+  if (zona && !iso) {
+    const [, lon, lat, ancho] = I.ZONAS.find(z => z[0] === zona[0]), medio = ancho / 20;
+    const b = BARCOS.filter(x => Math.abs(x.lat - lat) <= medio && Math.abs(x.lon - lon) <= medio), de = b.filter(x => x.e === 1 || x.e === 2);
+    return {texto: `<b>${zona[0]}.<\/b> ${miles(b.length)} barcos con señal en la zona; ${miles(de.length)} de fuera de América.`, datos: ['Lejos de la costa la señal casi no llega: lo que se ve por satélite y radar está en Lo que no se ve.'],
+      acciones: [['Ir a la zona', () => I.llevar(lon, lat, ancho)], ['Ver lo que no se ve ahí', () => { L.irConPais('cobertura'); setTimeout(() => I.llevar(lon, lat, ancho, 'cobertura'), 600); }]]};
+  }
+  if (iso && !R.fichas[iso]?.mar) return {texto: `${L.nombre(iso)} no tiene costa marítima: entra en Proteo por los tratados.`, acciones: [abrir('disputas')]};
+  if (iso) {
+    const p = L.perfil(iso), todo = [...L.atencion(p), ...L.capacidad(p)];
+    if (tema) {
+      const k = tema[1], suyos = todo.filter(x => x.ir === k || (k === 'extra' && /China|Rusia|fuera de América/.test(x.t)));
+      return {texto: `<b>${L.nombre(iso)} · ${tema[2]}.<\/b>${suyos.length ? '' : ' No hay un dato cargado de este país sobre ese tema.'}`, datos: planos(suyos), acciones: [abrir(k, iso), abrir('fichapais', iso), ['Ir a sus aguas', () => I.paisA(iso)]]};
+    }
+    return {texto: `<b>${L.nombre(iso)}.<\/b> Lo que Proteo tiene ahora:`, datos: planos(todo).slice(0, 7), acciones: [abrir('fichapais', iso), ['Ir a sus aguas', () => I.paisA(iso)]]};
+  }
+  if (tema) {
+    const k = tema[1], a = L.ANALISIS[k]?.();
+    if (!a) return {texto: `<b>${escena(k)?.nombre}.<\/b> ${EXPLICA[k] || ''}`, acciones: [abrir(k)]};
+    const primero = a.bloques.find(b => b[1].length);
+    return {texto: `<b>${a.titulo}.<\/b> ${a.titular}`, datos: primero ? planos(primero[1]).slice(0, 5) : [], acciones: [abrir(k)]};
+  }
+  return deBarco(t);
+}
+function ANALIZA(k) { return !!L.ANALISIS[k] && k !== 'fichapais'; }
+
+window.proteoGuia = window.GuiaFUSK({
+  nombre: 'Guía Proteo', contenedor: $('#escenario'), responder, ia: window.GuiaFUSKIA({ejemplos: EJEMPLOS}),
+  saludo: 'Soy la guía de Proteo. Dígame qué busca: un país, una zona, un barco, un puerto o un tema. Lo llevo y le muestro lo que hay cargado.',
+  sugerencias: ['¿Qué pasa hoy?', 'Puertos chinos en Perú', 'Mar austral', '¿Qué es esta pantalla?', 'Quiero avisos por correo'],
+  antesDeAbrir: () => { detener(); window.pedirParte?.(); window.pedirCruces?.(); }
+});
 })();
 
 </script>
