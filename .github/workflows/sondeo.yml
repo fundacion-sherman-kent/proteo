@@ -1,0 +1,10 @@
+name: Sondeo de fuentes
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  sondeo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -I auto/sondeo.py
