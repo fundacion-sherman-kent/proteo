@@ -1,5 +1,5 @@
 # Satélite y compras de Proteo, una vez por semana. Se copia a .github/workflows/ del repositorio proteo, con
-# mirar.py, compras.py y sitios.json en satelite/. Guarda en la rama aparte "vivo-satelite", que la página lee.
+# mirar.py, compras.py, plataformas.py y sitios.json en satelite/; usa historia/aguas.json y el secreto GFW_TOKEN. Guarda en la rama aparte "vivo-satelite", que la página lee.
 name: Satélite semanal
 on:
   schedule:
@@ -18,15 +18,17 @@ jobs:
       GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q rasterio numpy pillow
+      - run: pip install -q rasterio numpy pillow mapbox-vector-tile
       - name: Mirar y guardar
         env:
           TOKEN: ${{ github.token }}
+          GFW_TOKEN: ${{ secrets.GFW_TOKEN }}
         run: |
           URL="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
           git clone -q --depth=1 -b vivo-satelite "$URL" "$RUNNER_TEMP/s" || { git init -q -b vivo-satelite "$RUNNER_TEMP/s" && git -C "$RUNNER_TEMP/s" remote add origin "$URL"; }
           python satelite/mirar.py satelite/sitios.json "$RUNNER_TEMP/s"
           python satelite/compras.py "$RUNNER_TEMP/s" || echo '::warning::las compras no se pudieron traer'
+          python satelite/plataformas.py "$RUNNER_TEMP/s" || echo '::warning::las plataformas en el mar no se pudieron traer'
           cd "$RUNNER_TEMP/s"
           git config user.name fundacion-sherman-kent
           git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com

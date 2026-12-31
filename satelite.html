@@ -37,14 +37,25 @@ const BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'satelite/vi
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fecha = d => d ? d.slice(0, 10).split('-').reverse().join('/') : 'sin fecha';
 const coma = n => String(n ?? '—').replace('.', ',');
-const PAIS = {ARG: 'Argentina', BRA: 'Brasil', CHL: 'Chile', PER: 'Perú', COL: 'Colombia', ECU: 'Ecuador', VEN: 'Venezuela', CUB: 'Cuba', NIC: 'Nicaragua', MEX: 'México', DOM: 'República Dominicana', URY: 'Uruguay'};
+const PAIS = {ARG: 'Argentina', BRA: 'Brasil', CHL: 'Chile', PER: 'Perú', COL: 'Colombia', ECU: 'Ecuador', VEN: 'Venezuela', CUB: 'Cuba', NIC: 'Nicaragua', MEX: 'México', DOM: 'República Dominicana', URY: 'Uruguay', PAN: 'Panamá', HND: 'Honduras', GUY: 'Guyana', SUR: 'Surinam', TTO: 'Trinidad y Tobago'};
 const liga = u => /^https?:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">ver</a>` : '';
 const traer = n => fetch(BASE + n, {referrerPolicy: 'no-referrer', cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
 const sitio = s => `<section id="${esc(s.id)}"><h3>${esc(PAIS[s.iso] || s.iso)} · ${esc(s.nombre)}</h3>
   <div class="par">${['antes', 'despues'].map(q => `<figure><img loading="lazy" src="${BASE}${encodeURIComponent(s.id)}-${q}.jpg" alt="${esc(s.nombre)}, ${fecha(s[q])}"><figcaption>${fecha(s[q])}</figcaption></figure>`).join('')}</div>
   <p class="nota">Diferencia: ${coma(s.cambio)} % · ${esc(s.tipo)} · cuadro de ${coma(s.km)} km · ${Number(s.lat)}, ${Number(s.lon)} ·
   <a href="https://browser.dataspace.copernicus.eu/?zoom=15&lat=${Number(s.lat)}&lng=${Number(s.lon)}" target="_blank" rel="noopener noreferrer">abrir en el visor de Copernicus</a></p></section>`;
-Promise.all([traer('satelite.json'), traer('compras.json').catch(() => null)]).then(([j, c]) => {
+const si = n => traer(n).catch(() => null);
+const claro = (z, c) => `<section><h3>${esc(PAIS[z.iso] || z.iso)} · ${esc(z.nombre)}</h3>
+  <div class="par">${['antes', 'despues'].map(q => `<figure><img loading="lazy" src="${BASE}${encodeURIComponent(c.id)}-${q}.jpg" alt="${esc(z.nombre)}, ${q === 'antes' ? 'hace un año' : 'ahora'}"><figcaption>${q === 'antes' ? 'Hace un año' : 'Ahora'}</figcaption></figure>`).join('')}</div>
+  <p class="nota">${coma(c.ha)} hectáreas · ${Number(c.lat)}, ${Number(c.lon)} ·
+  <a href="https://browser.dataspace.copernicus.eu/?zoom=16&lat=${Number(c.lat)}&lng=${Number(c.lon)}" target="_blank" rel="noopener noreferrer">abrir en el visor de Copernicus</a></p></section>`;
+const TIPO = {oil: 'Petróleo o gas', wind: 'Eólica', unknown: 'Sin identificar'};
+Promise.all([traer('satelite.json'), si('compras.json'), si('claros.json'), si('plataformas.json')]).then(([j, c, o, m]) => {
+  const obras = !o ? '' : `<h2>Claros nuevos junto al agua</h2><p class="nota">Lugares a menos de 150 metros del agua donde hace un año había vegetación cerrada y ahora hay suelo desnudo. Puede ser un muelle o un varadero, y también una chacra, una mina, un río que movió la orilla o un manglar muerto. No prueba que haya un puerto ni nada ilegal. Zonas elegidas para vigilar: ${o.zonas.map(z => `${esc(z.nombre)} (${z.total})`).join(', ')}.</p>
+    ${o.zonas.flatMap(z => z.claros.map(k => claro(z, k))).join('')}`;
+  const estructuras = !m ? '' : `<h2>Estructuras nuevas en el mar</h2><p class="nota">Vistas por radar por primera vez en los doce meses anteriores a ${fecha(m.hasta)}, que siguen ahí, no reemplazan a otra en el mismo sitio y que la fuente clasifica con confianza media o alta. No dice que sean ilegales. <a href="https://globalfishingwatch.org" target="_blank" rel="noopener noreferrer">Powered by Global Fishing Watch</a>. Uso no comercial.</p>
+    <table><tr><th>Desde</th><th>Qué parece</th><th>Aguas de</th><th>Lugar</th></tr>${m.nuevas.slice(0, 80).map(e => `<tr><td>${fecha(e.desde)}</td><td>${esc(TIPO[e.tipo] || e.tipo)}</td><td>${esc(PAIS[e.iso] || e.iso || 'sin asignar')}</td><td>${Number(e.lat)}, ${Number(e.lon)}</td></tr>`).join('')}</table>`;
+
   document.getElementById('cuando').textContent = `Armado el ${new Date(j.hecho * 1000).toLocaleDateString('es-AR', {dateStyle: 'long'})}`;
   const temas = c ? [...new Set(c.filas.flatMap(f => f.temas))].sort() : [];
   const compras = !c || !c.filas.length ? '<p>Sin dato esta vez.</p>' : `<p class="nota">Brasil (Portal Nacional de Contratações Públicas, últimos 14 días) y Colombia (SECOP II, últimos 120 días), buscadas por palabras. Una compra es un indicio, no una prueba de lo que se construye. Puede haber falsos aciertos.</p>` +
@@ -53,6 +64,7 @@ Promise.all([traer('satelite.json'), traer('compras.json').catch(() => null)]).t
   <p class="nota">La máquina compara dos imágenes de cada sitio y lista compras publicadas. No dice qué se construye ni por qué: eso lo aprecia una persona. Con 10 metros por punto se ven obras, muelles y buques grandes; no drones, misiles ni lanchas chicas. El porcentaje también sube por la luz, la marea o nubes finas.</p>
   <h2>Sitios vigilados (${j.sitios.length})</h2>${j.sitios.map(sitio).join('')}
   ${j.fallas.length ? `<p class="nota">Sin comparar esta vez: ${j.fallas.length} sitios (sin imagen despejada o sin ubicación).</p>` : ''}
+  ${obras}${estructuras}
   <h2>Compras de defensa que conviene mirar</h2>${compras}
   <p class="nota">Contiene datos Copernicus Sentinel modificados, leídos del archivo abierto de AWS. Ubicaciones: OpenStreetMap (ODbL).</p>`;
   document.getElementById('imprimir').onclick = () => print();
