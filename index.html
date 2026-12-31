@@ -5568,28 +5568,32 @@ window.GuiaFUSKIA = ({ejemplos, modelo = 'Xenova/multilingual-e5-small', bibliot
   const vector = async t => (await sacar('query: ' + limpio(t), {pooling: 'mean', normalize: true})).data;
   /* deja que la pantalla respire mientras la IA se prepara (no usa temporizadores: en segundo plano se frenan) */
   const respirar = () => new Promise(listo => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); listo(); }; c.port2.postMessage(0); });
-  let apagada = false;
-  async function cargar(avance) {
-    apagada = false;
+  let corte = null;
+  async function cargar(avance, senal) {
     /* si la carga se corta (se cerró la pestaña o faltó memoria) queda la marca: se reintenta una vez y no más */
     dejar(leer() === 'cargando' ? 'cargando2' : 'cargando');
     try {
       const {pipeline, env} = await import(biblioteca);
       env.allowLocalModels = false;
-      sacar = await pipeline('feature-extraction', modelo, {dtype: 'int8', device: 'wasm',
-        progress_callback: p => { if (p.status === 'progress' && /\.onnx$/.test(p.file)) avance?.(Math.round(p.progress)); }});
+      env.fetch = (u, o) => fetch(u, {...o, signal: senal});          /* así "Apagar" corta la descarga en el momento */
+      const listo = await pipeline('feature-extraction', modelo, {dtype: 'int8', device: 'wasm',
+        progress_callback: p => { if (!senal.aborted && p.status === 'progress' && /\.onnx$/.test(p.file)) avance?.(Math.round(p.progress)); }});
+      if (senal.aborted) return;
+      sacar = listo;
       const listos = [];
-      for (const [k, l] of Object.entries(ejemplos)) for (const e of l) { listos.push({k, v: await vector(e)}); await respirar(); }
-      if (apagada) { sacar = null; return; }          /* la apagaron mientras bajaba */
+      for (const [k, l] of Object.entries(ejemplos)) for (const e of l) { const v = await vector(e); if (senal.aborted) return; listos.push({k, v}); await respirar(); }
       casos = listos; dejar('si');
-    } catch (e) { sacar = casos = null; dejar('fallo'); throw e; }
+    } catch (e) { if (senal.aborted) return; sacar = casos = null; dejar('fallo'); throw e; }     /* apagarla no es una falla */
   }
   return {
     puede: () => typeof WebAssembly === 'object' && (navigator.deviceMemory || 8) >= 4,
     lista: () => !!casos,
     antes: leer,
-    encender: avance => (cargando ||= cargar(avance).finally(() => { cargando = null; })),
-    apagar: () => { apagada = true; sacar = casos = null; dejar('no'); },
+    encender: avance => {
+      if (!cargando) { corte = new AbortController(); const esta = cargar(avance, corte.signal).finally(() => { if (cargando === esta) cargando = null; }); cargando = esta; }
+      return cargando;
+    },
+    apagar: () => { corte?.abort(); cargando = sacar = casos = null; dejar('no'); },
     /* sola, salvo que la hayan apagado, que ya haya fallado o que el equipo pida ahorrar datos */
     sola() { const a = leer(); return this.puede() && !casos && (a === 'si' || ((a === null || a === 'cargando') && !navigator.connection?.saveData)); },
     /* los temas, del más parecido al menos parecido */
@@ -5683,7 +5687,7 @@ window.GuiaFUSK = cfg => {
   let bajando = false;
   function encender() {
     const primera = cfg.ia.antes() !== 'si';
-    const aviso = p => { if (bajando) pintar(`${primera ? 'Encendiendo la IA propia: descarga única de unos 165 MB…' : 'Encendiendo la IA propia…'}${p ? ` ${p} %` : ''}`, 'Apagar'); };
+    const aviso = p => { if (bajando) pintar(`${primera ? 'Encendiendo la IA propia: descarga única de unos 165 MB. Con datos del teléfono, toque Apagar.' : 'Encendiendo la IA propia…'}${p ? ` ${p} %` : ''}`, 'Apagar'); };
     bajando = true; aviso();
     cfg.ia.encender(aviso).then(() => { bajando = false; estadoIA(); },
       () => { bajando = false; pintar('No se pudo encender en este equipo. Sigue el ayudante de reglas.', 'Probar de nuevo'); });
