@@ -1,0 +1,46 @@
+# Renueva solos los datos de la página. Va en .github/workflows/ del repositorio público.
+name: Datos al día
+on:
+  schedule:
+    - cron: '23 8 * * *'     # cada día, 5:23 en Argentina
+    - cron: '41 7 3 * *'     # el 3 de cada mes: mapas
+    - cron: '13 6 * * 1'     # cada lunes: fuentes para revisar
+  workflow_dispatch:
+    inputs:
+      orden:
+        description: diario, mensual o revisar
+        default: diario
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Renovar
+        id: renovar
+        continue-on-error: true
+        env:
+          PEDIDA: ${{ inputs.orden }}
+          HORARIO: ${{ github.event.schedule }}
+        run: |
+          case "$HORARIO" in '41 7 3 * *') O=mensual ;; '13 6 * * 1') O=revisar ;; *) O="${PEDIDA:-diario}" ;; esac
+          python -I -X utf8 auto/actualizar.py index.html "$O"
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name fundacion-sherman-kent
+          git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com
+          git add index.html auto/datos
+          if [ -f revision.html ]; then git add revision.html; fi
+          if git diff --cached --quiet; then echo 'Sin cambios.'; else
+            git commit -qm 'Datos al día' && git pull -q --rebase && git push -q
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null   # un envío automático no publica solo
+          fi
+      - name: Avisar si algo falló
+        if: steps.renovar.outcome == 'failure'
+        run: exit 1
