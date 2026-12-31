@@ -5,6 +5,7 @@ Solo cuenta y compara; no concluye. La apreciación, si la hay, la escribe una p
 
 Uso: python -I -X utf8 parte.py <carpeta de la historia> <index.html de la página>"""
 import json
+import math
 import re
 import statistics
 import sys
@@ -95,8 +96,22 @@ def main(carpeta, pagina):
     paises = {iso: {'iso': iso, 'nombre': D['nombres'].get(iso, iso), 'encuentros': [], 'merodeos': [], 'radar': None,
                     'aviones': [], 'manchas': [], 'robos': [], 'avisos': []} for iso, *_ in cajas if iso in D['nombres']}
 
+    def frente(lat, lon, tope=1.7):
+        """El país cuyas aguas quedan a menos de unas 100 millas del punto, para lo que pasa justo afuera."""
+        k, mejor, cual = math.cos(math.radians(lat)), tope * tope, None
+        for iso, rs, x0, y0, x1, y1 in cajas:
+            if x0 - tope / k <= lon <= x1 + tope / k and y0 - tope <= lat <= y1 + tope:
+                for r in rs:
+                    for x, y in r:
+                        d = ((x - lon) * k) ** 2 + (y - lat) ** 2
+                        if d < mejor:
+                            mejor, cual = d, iso
+        return cual
+
     def poner(lat, lon, clave, dato):
         z = zona(lat, lon)
+        if z is None:
+            z, dato['afuera'] = frente(lat, lon), True
         if z in paises:
             paises[z][clave].append(dato)
 
@@ -119,13 +134,16 @@ def main(carpeta, pagina):
             poner(lat, lon, 'aviones', {'tipo': tipo, 'vuelo': vuelo or matricula or hexa})
 
     def manchas():
-        u = ('https://api.cerulean.skytruth.org/collections/public.slick_plus/items?bbox=-120,-60,-20,32&datetime=' + f'{hace(7)}/{hace(-1)}'
-             + '&datetime-column=slick_timestamp&filter=' + urllib.parse.quote('area>5000000 AND machine_confidence>0.6') + '&sortby=-slick_timestamp&limit=500')
+        momento = lambda d: (AHORA - timedelta(days=d)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        u = ('https://api.cerulean.skytruth.org/collections/public.slick_plus/items?bbox=-120,-60,-20,32&datetime=' + f'{momento(10)}/{momento(-1)}'
+             + '&datetime-column=slick_timestamp&filter=' + urllib.parse.quote('area>5000000 AND machine_confidence>0.6')
+             + '&sortby=-slick_timestamp&limit=1000&f=geojson&bbox-only=true&properties=slick_timestamp,area,machine_confidence')
         for f in pedir(u)['features']:
-            c = f['geometry']['coordinates']
-            while isinstance(c[0], list):
-                c = c[0]
-            poner(c[1], c[0], 'manchas', {'dia': f['properties']['slick_timestamp'][:10], 'km2': round(f['properties']['area'] / 1e6, 1), 'lat': round(c[1], 3), 'lon': round(c[0], 3)})
+            pts = [f['geometry']['coordinates']]
+            while isinstance(pts[0][0], list):
+                pts = [q for grupo in pts for q in grupo]
+            lon, lat = sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
+            poner(lat, lon, 'manchas', {'dia': f['properties']['slick_timestamp'][:10], 'km2': round(f['properties']['area'] / 1e6, 1), 'lat': round(lat, 3), 'lon': round(lon, 3)})
     intentar('manchas en el agua', manchas, faltan)
 
     def asam():
