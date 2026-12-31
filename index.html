@@ -5280,6 +5280,19 @@ encuadre = () => {
   if (movil() && ESCENAS[actual].k === 'cuanto') { const arriba = 126, abajo = panel.offsetTop - 26; c.zonaH = Math.max(.22, (abajo - arriba) / M.H); c.oy = 1 - (arriba + abajo) / M.H; }
   return c;
 };
+
+/* los dos botones del recorrido, con su nombre a la vista (pedido de la dirección, 31/12) */
+const nombres = document.createElement('style');
+nombres.textContent = `#pausa{width:auto;min-width:38px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#pausa::after{content:'Recorrer';font:800 11.5px Inter,sans-serif}body.solo #pausa::after{content:'Frenar'}
+#transformar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+#transformar::after{content:'Siguiente';font:800 10px Inter,sans-serif}
+@media (max-width:819px){#pausa{flex-direction:column;gap:1px;height:40px;min-width:48px;padding:0 5px;border-radius:14px;font-size:10px}#pausa::after{font-size:8.5px}
+#transformar{width:56px;height:56px;font-size:19px}#transformar::after{font-size:8.5px}}`;
+document.head.append(nombres);
+const siguiente = $('#transformar');
+siguiente.title = 'Siguiente: pasar a la pantalla que sigue';
+siguiente.setAttribute('aria-label', 'Siguiente pantalla');
 })();
 /* ---------- ir a una zona, un país, un barco, un puerto o una coordenada (lo agrega la plataforma) ----------
    Un botón siempre a mano abre los accesos; lo elegido se centra y se acerca en la pantalla en la que se está
