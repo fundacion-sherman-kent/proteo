@@ -1,24 +1,21 @@
-import json, urllib.request, urllib.parse
-FUENTES = {
- 'ofac': 'https://www.treasury.gov/ofac/downloads/sdn.csv',
- 'opensanctions': 'https://data.opensanctions.org/datasets/latest/maritime/maritime.csv',
- 'oim': 'https://missingmigrants.iom.int/sites/g/files/tmzbdl601/files/report-migrant-incident/Missing_Migrants_Global_Figures_allData.csv',
- 'nga': 'https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A',
- 'overpass': 'https://overpass-api.de/api/interpreter?' + urllib.parse.urlencode({'data': '[out:json][timeout:60];way["seamark:type"="cable_submarine"](-60,-125,34,-20);out tags 3;'}),
-}
-for k, u in FUENTES.items():
+import json, urllib.request
+def pedir(u):
+    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Proteo-actualiza'}), timeout=120) as r:
+        return r.status, r.read()
+try:
+    _, b = pedir('https://data.humdata.org/api/3/action/package_show?id=iom-missing-migrants-project-data')
+    d = json.loads(b)['result']
+    print('== hdx', d.get('metadata_modified'), d.get('last_modified'), d.get('dataset_date'))
+    for x in d['resources']:
+        print(x.get('format'), x.get('last_modified'), x.get('url'))
+    u = next(x['url'] for x in d['resources'] if x.get('format', '').upper() == 'CSV')
+    s, b = pedir(u)
+    t = b.decode('utf-8', 'replace').splitlines()
+    print('== csv', s, len(b), len(t), 'lineas'); print(t[0][:600]); print(t[1][:600]); print(t[-1][:600])
+except Exception as e:
+    print('== hdx FALLA', type(e).__name__, e)
+for u in ('https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A', 'https://msi.nga.mil/NavWarnings', 'https://www.dhn.mil.pe/portal/navarea/radioavisos-warnings'):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Proteo-actualiza'}), timeout=120) as r:
-            b = r.read()
-        print('==', k, r.status, len(b), 'bytes')
-        if k == 'nga':
-            j = json.loads(b)
-            print(list(j.keys()))
-            filas = next(v for v in j.values() if isinstance(v, list))
-            print(len(filas), 'avisos')
-            for f in filas[:2] + [x for x in filas if x.get('navArea') in ('4', '12')][:3]:
-                print(json.dumps(f)[:900])
-        else:
-            print(b[:500].decode('utf-8', 'replace'))
+        s, b = pedir(u); print('==', s, len(b), u)
     except Exception as e:
-        print('==', k, 'FALLA', type(e).__name__, e)
+        print('== FALLA', u, type(e).__name__, e)
