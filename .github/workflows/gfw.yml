@@ -5,7 +5,7 @@
 name: Global Fishing Watch
 on:
   schedule:
-    - cron: '17 9 * * *'     # una vez por día, 9:17 UTC (6:17 en Argentina)
+    - cron: '19 9 * * *'     # una vez por día, 9:19 UTC (6:19 en Argentina)
   workflow_dispatch:
 permissions:
   contents: write

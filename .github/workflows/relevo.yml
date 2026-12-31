@@ -2,7 +2,7 @@
 name: Relevo de aviones
 on:
   schedule:
-    - cron: '*/10 * * * *'   # GitHub puede demorar estas corridas varios minutos
+    - cron: '4-59/10 * * * *'   # GitHub puede demorar estas corridas varios minutos
   workflow_dispatch:
 permissions:
   contents: write

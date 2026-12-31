@@ -3,7 +3,7 @@
 name: Historia diaria
 on:
   schedule:
-    - cron: '37 */3 * * *'   # cada tres horas
+    - cron: '41 */3 * * *'   # cada tres horas
   workflow_dispatch:
 permissions:
   contents: write

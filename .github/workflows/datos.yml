@@ -2,7 +2,7 @@
 name: Datos al día
 on:
   schedule:
-    - cron: '23 8 * * *'     # cada día, 5:23 en Argentina
+    - cron: '27 8 * * *'     # cada día, 5:23 en Argentina
     - cron: '41 7 3 * *'     # el 3 de cada mes: mapas
     - cron: '13 6 * * 1'     # cada lunes: fuentes para revisar
   workflow_dispatch:

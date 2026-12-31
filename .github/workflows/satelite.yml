@@ -3,7 +3,7 @@
 name: Satélite semanal
 on:
   schedule:
-    - cron: '23 9 * * 1'   # lunes, 6:23 de la Argentina
+    - cron: '26 9 * * 1'   # lunes, 6:23 de la Argentina
   workflow_dispatch:
 permissions:
   contents: write
