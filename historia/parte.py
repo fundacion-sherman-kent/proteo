@@ -174,10 +174,10 @@ def main(carpeta, pagina):
                     cambios.append(f'{"Más" if v > h else "Menos"} {"embarcaciones " if m != "total" else ""}{nombre}: {v} ahora; lo habitual es {h:g}.')
         tres = [e for e in p['encuentros'] if any(b in TRES for b in e['banderas'])]
         if tres:
-            cambios.append(f'{len(tres)} encuentro(s) en el mar en estos días con barcos de ' + ', '.join(sorted({TRES[b] for e in tres for b in e['banderas'] if b in TRES})) + '.')
+            cambios.append(f'{len(tres)} {"encuentro" if len(tres) == 1 else "encuentros"} en el mar en estos días con barcos de ' + ', '.join(sorted({TRES[b] for e in tres for b in e['banderas'] if b in TRES})) + '.')
         nuevos = [x for k in ('robos', 'avisos') for x in p[k] if x['dia'] >= hace(1)]
         if nuevos:
-            cambios.append(f'{len(nuevos)} hecho(s) o aviso(s) de ayer u hoy.')
+            cambios.append(f'{len(nuevos)} {"hecho o aviso" if len(nuevos) == 1 else "hechos o avisos"} de ayer u hoy.')
         p['cambios'] = cambios
         for k in ('encuentros', 'merodeos', 'manchas', 'robos', 'avisos'):
             p[k].sort(key=lambda x: x['dia'], reverse=True)
