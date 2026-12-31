@@ -1,0 +1,35 @@
+# Instalada en el repositorio proteo el 30/12/2026 por orden de la dirección. Mientras no exista el secreto
+# GFW_TOKEN no hace nada. Para encenderla: la dirección crea la clave en Global Fishing Watch y la guarda en
+# Settings > Secrets and variables > Actions > New repository secret, con ese nombre.
+# Cada corrida reemplaza la rama "vivo-gfw" con un solo archivo (rama aparte de la de aviones, para no pisarse).
+name: Global Fishing Watch
+on:
+  schedule:
+    - cron: '17 9 * * *'     # una vez por día, 9:17 UTC (6:17 en Argentina)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gfw
+jobs:
+  gfw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAY_CLAVE: ${{ secrets.GFW_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: env.HAY_CLAVE == 'true'
+        run: python -I gfw/gfw.py "$RUNNER_TEMP/gfw.json"
+        env:
+          GFW_TOKEN: ${{ secrets.GFW_TOKEN }}
+      - name: Publicar la foto
+        if: env.HAY_CLAVE == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/vivo" && cd "$RUNNER_TEMP/vivo"
+          cp ../gfw.json .
+          git init -q -b vivo-gfw
+          git config user.name fundacion-sherman-kent
+          git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com
+          git add gfw.json && git commit -qm "gfw"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vivo-gfw

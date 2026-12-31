@@ -1,0 +1,147 @@
+"""Tarea diaria de Global Fishing Watch. La corre GitHub (gfw.yml) y deja gfw.json en la rama "vivo-gfw".
+
+La clave llega en la variable GFW_TOKEN (secreto del repositorio). No va en la página ni en este archivo.
+Condiciones: solo uso no comercial (CC BY-NC 4.0) y la leyenda "Powered by Global Fishing Watch" enlazada.
+Documentación: https://globalfishingwatch.org/our-apis/documentation
+"""
+import datetime
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+API = 'https://gateway.api.globalfishingwatch.org/v3/'
+DIAS = 14          # los datos llegan con varios días de atraso: se piden dos semanas
+TOPE = 400         # hechos por tipo, para que el archivo siga siendo liviano
+# el radar (Sentinel-1) mira sobre todo aguas cercanas a las costas; se pide por zonas para no agotar el tiempo del servicio
+ZONAS_RADAR = {
+    'Ecuador y Galápagos': (-93, -5, -79, 3),
+    'Perú': (-84, -19, -70, -5),
+    'Caribe sur': (-78, 8, -60, 16),
+    'Plataforma argentina y uruguaya': (-66, -50, -52, -34),
+}
+
+
+def rectangulo(oeste, sur, este, norte):
+    return {'type': 'Polygon', 'coordinates': [[[oeste, sur], [este, sur], [este, norte], [oeste, norte], [oeste, sur]]]}
+
+
+REGION = rectangulo(-120, -60, -20, 32)
+
+
+def pedir(camino, parametros, cuerpo, intentos=4):
+    url = API + camino + '?' + urllib.parse.urlencode(parametros)
+    pedido = urllib.request.Request(url, data=json.dumps(cuerpo).encode(), method='POST', headers={
+        'Authorization': 'Bearer ' + os.environ['GFW_TOKEN'], 'Content-Type': 'application/json', 'User-Agent': 'Proteo'})
+    for i in range(intentos):
+        try:
+            with urllib.request.urlopen(pedido, timeout=180) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            detalle = e.read()[:300].decode('utf-8', 'replace')
+            if e.code not in (429, 503, 524) or i == intentos - 1:
+                raise RuntimeError(f'{camino}: {e.code} {detalle}') from None
+            time.sleep(60 * (i + 1))
+
+
+def barco(v):
+    v = v or {}
+    return [(v.get('name') or '').strip()[:40], v.get('flag') or '', str(v.get('ssvid') or ''), v.get('type') or '']
+
+
+def horas(e):
+    a, b = (datetime.datetime.fromisoformat(e[k].replace('Z', '+00:00')) for k in ('start', 'end'))
+    return round((b - a).total_seconds() / 3600)
+
+
+def hechos(dataset, desde, hasta):
+    """Todas las entradas de un tipo de hecho en la región, de a 500."""
+    offset, salida = 0, []
+    for _ in range(20):
+        j = pedir('events', {'offset': offset, 'limit': 500},
+                  {'datasets': [dataset], 'startDate': desde, 'endDate': hasta, 'geometry': REGION})
+        salida += j.get('entries', [])
+        offset = j.get('nextOffset')
+        if not offset:
+            break
+    return salida
+
+
+def encuentros(desde, hasta):
+    filas, vistos = [], set()
+    for e in hechos('public-global-encounters-events:latest', desde, hasta):
+        uno, otro = barco(e.get('vessel')), barco((e.get('encounter') or {}).get('vessel'))
+        clave = (frozenset((uno[2], otro[2])), e['start'])      # el mismo encuentro viene una vez por cada barco
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        filas.append([round(e['position']['lat'], 3), round(e['position']['lon'], 3), e['start'][:10], horas(e), uno, otro])
+    return sorted(filas, key=lambda f: f[2], reverse=True)[:TOPE]
+
+
+def merodeo(desde, hasta):
+    """Barcos que dan vueltas 12 horas o más, a más de 50 km de la costa."""
+    filas = []
+    for e in hechos('public-global-loitering-events:latest', desde, hasta):
+        m = e.get('loitering') or {}
+        if (m.get('totalTimeHours') or 0) < 12 or (m.get('averageDistanceFromShoreKm') or 0) < 50:
+            continue
+        filas.append([round(e['position']['lat'], 3), round(e['position']['lon'], 3), e['start'][:10],
+                      round(m['totalTimeHours']), barco(e.get('vessel'))])
+    return sorted(filas, key=lambda f: f[3], reverse=True)[:TOPE]
+
+
+def radar(desde, hasta):
+    """Detecciones de radar que no coinciden con ninguna señal, sumadas en celdas de un décimo de grado."""
+    celdas, faltan = {}, []
+    parametros = {'spatial-resolution': 'HIGH', 'temporal-resolution': 'DAILY', 'datasets[0]': 'public-global-sar-presence:latest',
+                  'date-range': f'{desde},{hasta}', 'format': 'JSON', 'filters[0]': "matched='false'"}
+    for nombre, caja in ZONAS_RADAR.items():          # el servicio admite un informe por vez
+        try:
+            forma = rectangulo(*caja)
+            try:
+                j = pedir('4wings/report', parametros, {'geojson': forma})
+            except RuntimeError as e:
+                if ': 422 ' not in str(e):
+                    raise
+                j = pedir('4wings/report', parametros, {'geojson': json.dumps(forma)})     # la documentación muestra ambas formas
+            for entrada in j.get('entries', []):
+                for filas in entrada.values():
+                    for d in filas or []:
+                        k = (round(d['lat'], 1), round(d['lon'], 1))
+                        n, ultima = celdas.get(k, (0, ''))
+                        celdas[k] = (n + d.get('detections', 1), max(ultima, d.get('date', '')[:10]))
+        except Exception as e:                        # una zona que falla no tira las demás
+            print('radar,', nombre, '->', e, file=sys.stderr)
+            faltan.append('radar: ' + nombre)
+    filas = sorted(([lat, lon, n, ultima] for (lat, lon), (n, ultima) in celdas.items()), key=lambda f: -f[2])
+    return filas[:4000], faltan
+
+
+def main(salida):
+    if not os.environ.get('GFW_TOKEN'):
+        sys.exit('Falta el secreto GFW_TOKEN')
+    hoy = datetime.datetime.now(datetime.timezone.utc).date()
+    desde, hasta = str(hoy - datetime.timedelta(days=DIAS)), str(hoy)
+    j = {'hora': int(time.time()), 'desde': desde, 'hasta': hasta, 'fuente': 'Global Fishing Watch (CC BY-NC 4.0)',
+         'encuentros': [], 'merodeo': [], 'radar': [], 'faltan': []}
+    for nombre, traer in (('encuentros', encuentros), ('merodeo', merodeo)):
+        try:
+            j[nombre] = traer(desde, hasta)
+        except Exception as e:
+            print(nombre, '->', e, file=sys.stderr)
+            j['faltan'].append(nombre)
+    j['radar'], faltan = radar(desde, hasta)
+    j['faltan'] += faltan
+    if not (j['encuentros'] or j['merodeo'] or j['radar']):
+        sys.exit('No llegó ningún dato: no se publica')     # queda la foto del día anterior
+    with open(salida, 'w', encoding='utf-8') as f:
+        json.dump(j, f, ensure_ascii=False, separators=(',', ':'))
+    print(len(j['encuentros']), 'encuentros ·', len(j['merodeo']), 'merodeos ·', len(j['radar']), 'celdas de radar · faltan:', j['faltan'])
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
