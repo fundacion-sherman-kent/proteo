@@ -212,7 +212,7 @@ header #mesa{margin-left:8px;pointer-events:auto;font-weight:800;border-color:rg
 #analista li small{display:block;font-size:11px;color:#C6C6C5}
 #analista p{margin:6px 0}
 @media (min-width:820px){body:has(#analista:not([hidden])) :is(#ficha,#zoom,#quienes,#directo){right:378px}body:has(#analista:not([hidden])):has(#quienes:not([hidden])) #zoom{right:660px}}
-@media (max-width:819px){#analista{left:10px;right:10px;width:auto;top:70px;bottom:70px}#directo{right:auto;left:12px;bottom:auto;top:118px}header #mesa{padding:6px 9px;margin-left:0;font-size:14px}#mesa .largo{display:none}body #lectura{top:150px;bottom:auto}header #creditos{margin-left:auto}}
+@media (max-width:819px){#analista{left:10px;right:10px;width:auto;top:70px;bottom:70px}#directo{right:auto;left:12px;bottom:auto;top:118px}header #mesa{position:fixed;left:12px;top:calc(env(safe-area-inset-top, 0px) + 84px);margin:0;padding:8px 14px;font-size:13.5px;background:rgba(0,18,30,.9);border-color:#FB6500;white-space:nowrap}header #mesa .corto{display:none}header #mesa .largo::after{content:" y avisos"}body #lectura{top:150px;bottom:auto}header #creditos{margin-left:auto}}@media (max-width:340px){body header{gap:5px;padding-inline:8px}body header .sep{display:none}}
 
 #panel select[data-incanio]{pointer-events:auto;font:inherit;font-size:12px;font-weight:700;color:#F9F9F7;background:#00121E;border:1px solid rgba(102,123,137,.75);border-radius:99px;padding:5px 8px}
 @media (max-width:819px){.e-incidentes .fuente{display:none}.e-incidentes .nota{font-size:10.5px;line-height:1.35}.e-incidentes .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.e-incidentes .chips>*{flex:0 0 auto}}
@@ -4188,7 +4188,7 @@ function vistaPublica() {
   <form method="post" action="${esc(ALTA)}" target="_blank" rel="noopener"><input type="hidden" name="lista" value="${esc(listaPublica())}">
   <input name="sitio" hidden tabindex="-1" autocomplete="off" aria-hidden="true"><input type="email" name="correo" required placeholder="Su correo" aria-label="Su correo para los avisos">
   <p><button type="submit" class="chip">Recibir avisos<\/button><\/p><\/form>
-  <p class="nota">Le avisamos de ${b > 5 || z > 3 ? 'los últimos 5 barcos y 3 lugares que marcó' : enLista()}. Queda activo en el acto y le llega un correo de bienvenida. Guardamos su correo y lo que usted sigue, solo para enviarle sus avisos y, cuando esté activo, el resumen de los lunes. Si después sigue otras cosas, deje su correo otra vez. Al enviar, ${AVISO_BOLETIN}<\/p>`;
+  <p class="nota">Le avisamos de ${b > 5 || z > 3 ? 'los últimos 5 barcos y 3 lugares que marcó' : enLista()}. Queda activo en el acto y le llega un correo de bienvenida. Guardamos su correo y lo que usted sigue, solo para enviarle sus avisos y el resumen de los lunes. Si después sigue otras cosas, deje su correo otra vez. Al enviar, ${AVISO_BOLETIN}<\/p>`;
 }
 /* el correo de los avisos también queda en el boletín; una sola vez por dirección */
 function altaBoletin(correo) {
@@ -4244,7 +4244,8 @@ document.body.append(cajon);
 let pestania = 'buscar', texto_ = '', afuera = null;
 const insignia = () => { boton.innerHTML = `<span class="largo">Analista<\/span><span class="corto" aria-hidden="true">⌖<\/span>${sinLeer ? ` <em>${sinLeer > 99 ? '99+' : sinLeer}<\/em>` : ''}`; };
 const cerrar = () => { cajon.hidden = true; };
-boton.onclick = () => { cajon.hidden = !cajon.hidden; if (!cajon.hidden) { detener(); pintar(); } };
+let primeraVez = true;
+boton.onclick = () => { cajon.hidden = !cajon.hidden; if (!cajon.hidden) { if (movil() && primeraVez) pestania = 'avisos'; primeraVez = false; detener(); pintar(); } };   // en el teléfono abre donde se deja el correo
 const bt = (accion, dato, texto, extra = '') => `<button type="button" class="chip" data-a="${accion}" data-d="${esc(String(dato))}"${extra}>${texto}<\/button>`;
 const fila = (b, extra = '') => `<li><p><b>${esc(b.n)}<\/b><small>${esc(b.f ? bandera(b.f) : 'bandera sin dato')} · MMSI ${Number(b.mmsi)}${extra}<\/small><\/p><p>${bt('ver', b.mmsi, 'Ver')}${bt('seguir', b.mmsi, S.objetivos[b.mmsi] ? 'Dejar de seguir' : 'Seguir', ` data-n="${esc(b.n)}" data-f="${esc(b.f || '')}"`)}<\/p><\/li>`;
 function resultados() {
