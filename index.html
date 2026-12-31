@@ -3065,7 +3065,7 @@ function textoP() {
   return `${cabeza}<p><select data-partepais aria-label="Elegir país"><option value="">Toda la región<\/option>${[...parte.paises].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(x => `<option value="${x.iso}"${x.iso === paisP ? ' selected' : ''}>${esc(x.nombre)}<\/option>`).join('')}<\/select><\/p>
   ${p ? '' : `<p class="cifra"><b data-c="${con.length}">0<\/b><small>países con novedades en sus aguas<\/small><\/p>`}
   ${apre}${lista}
-  <div class="chips">${chip('partehoja', '1', 'Parte completo', false)}<\/div>
+  <div class="chips">${chip('partehoja', '1', 'Parte completo', false)}${chip('partecorreo', '1', 'Recibirlo por correo', false)}<\/div>
   ${base}<p class="nota">Cuenta lo que emite señal y lo que informan las fuentes. No concluye.${parte.faltan.length ? ` Esta vez no llegó: ${esc(parte.faltan.join(', '))}.` : ''}<\/p>`;
 }
 function tocarP(px, py) {
@@ -3082,6 +3082,7 @@ enlazar = () => {
   enlazarP();
   const s = panel.querySelector('[data-partepais]');
   if (s) s.onchange = () => { detener(); paisP = s.value; ficha.hidden = true; rehacer(1200); };
+  panel.querySelectorAll('[data-partecorreo]').forEach(b => b.onclick = () => { detener(); location.hash = ''; location.hash = '#correo'; });
   panel.querySelectorAll('[data-partehoja]').forEach(b => b.onclick = () => { detener(); window.open(`parte.html${paisP ? '#' + paisP : ''}`, '_blank', 'noopener'); });
 };
 })();
@@ -4246,12 +4247,17 @@ const listaPublica = () => JSON.stringify({
 function vistaPublica() {
   if (!AVISOS_PUBLICOS) return vistaBoletin();
   const b = Object.keys(S.objetivos).length, z = Object.keys(S.zonas).length;
-  if (!b && !z) return `<h4>Avisos por correo<\/h4><p class="nota">Gratis y sin clave. Primero siga un barco o un lugar.<\/p>${vistaBoletin()}`;
+  if (!b && !z) return `<h4>El parte del día, por correo<\/h4><p class="nota">Cada mañana, qué cambió en las aguas de cada país. Gratis, sin clave: solo pedimos su correo.<\/p>
+  <form method="post" action="${esc(ALTA)}" target="_blank" rel="noopener"><input type="hidden" name="lista" value="{}"><input type="hidden" name="diario" value="1">
+  <input name="sitio" hidden tabindex="-1" autocomplete="off" aria-hidden="true"><input type="email" name="correo" required placeholder="Su correo" aria-label="Su correo para el parte del día">
+  <p><button type="submit" class="chip">Recibir el parte<\/button><\/p><\/form>
+  <p class="nota">Queda activo en el acto. Guardamos su correo solo para enviarle el parte y el resumen de los lunes. Para recibir además avisos de un barco o un lugar, primero sígalo. Al enviar, ${AVISO_BOLETIN}<\/p>`;
   return `<h4>Avisos por correo<\/h4><p class="nota">Gratis para cualquier persona, sin clave ni membresía. Solo pedimos su correo.<\/p>
   <form method="post" action="${esc(ALTA)}" target="_blank" rel="noopener"><input type="hidden" name="lista" value="${esc(listaPublica())}">
   <input name="sitio" hidden tabindex="-1" autocomplete="off" aria-hidden="true"><input type="email" name="correo" required placeholder="Su correo" aria-label="Su correo para los avisos">
+  <p class="nota"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="diario" value="1" style="width:auto;margin:0;flex:none">Sumar el parte del día, cada mañana<\/label><\/p>
   <p><button type="submit" class="chip">Recibir avisos<\/button><\/p><\/form>
-  <p class="nota">Le avisamos de ${b > 5 || z > 3 ? 'los últimos 5 barcos y 3 lugares que marcó' : enLista()}. Queda activo en el acto y le llega un correo de bienvenida. Guardamos su correo y lo que usted sigue, solo para enviarle sus avisos y el resumen de los lunes. Si después sigue otras cosas, deje su correo otra vez. Al enviar, ${AVISO_BOLETIN}<\/p>`;
+  <p class="nota">Le avisamos de ${b > 5 || z > 3 ? 'los últimos 5 barcos y 3 lugares que marcó' : enLista()}. Queda activo en el acto y le llega un correo de bienvenida. Guardamos su correo y lo que usted sigue, solo para enviarle sus avisos, el resumen de los lunes y, si lo pide, el parte del día. Si después sigue otras cosas, deje su correo otra vez. Al enviar, ${AVISO_BOLETIN}<\/p>`;
 }
 /* el correo de los avisos también queda en el boletín; una sola vez por dirección */
 function altaBoletin(correo) {
@@ -4263,7 +4269,7 @@ function altaBoletin(correo) {
   document.body.append(f); f.submit(); f.remove();
 }
 function abrirAvisos() {
-  if (location.hash !== '#avisos') return;
+  if (location.hash !== '#avisos' && location.hash !== '#correo') return;   // #avisos pide la llave; #correo, el formulario de todos
   pestania = 'objetivos'; cajon.hidden = false; detener(); pintar();
 }
 addEventListener('hashchange', abrirAvisos);
