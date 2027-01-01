@@ -5316,10 +5316,10 @@ ESCENAS.filter(e => ['trafico', 'extra', 'comparar', 'capas', 'puertos', 'cobert
   e.texto = () => antes().replace(/<\/h[12]>/, m => m + AVISO_SENAL);
 });
 
-/* otros mapas en vivo, en sus propios sitios: se enlazan, no se insertan ni se les sacan datos. El de VesselFinder
-   no se inserta: rotula las Malvinas en inglés y sus condiciones piden mostrarlo intacto (revisado el 1/1/2027) */
+/* más barcos en vivo: el mapa de VesselFinder se usa como base en una página aparte (mapa-en-vivo.html), con los
+   nombres argentinos encima; los demás solo se enlazan. De ninguno se sacan datos (pedido de la dirección, 1/1/2027) */
 const enlaceFuera = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}<\/a>`;
-const OTROS_MAPAS = `<p class="aviso-senal otros-mapas">Más barcos en vivo, en sus propios sitios: ${enlaceFuera('https://ais.prefecturanaval.gob.ar/', 'Prefectura Naval Argentina')} · ${enlaceFuera('https://www.vesselfinder.com/', 'VesselFinder')} · ${enlaceFuera('https://www.marinetraffic.com/', 'MarineTraffic')}. No entran en las cuentas de PROTEO.<\/p>`;
+const OTROS_MAPAS = `<p class="aviso-senal otros-mapas">${enlaceFuera('mapa-en-vivo.html', 'Ver más barcos en vivo en el mapa')} (base de VesselFinder). También en ${enlaceFuera('https://ais.prefecturanaval.gob.ar/', 'Prefectura Naval Argentina')} y ${enlaceFuera('https://www.marinetraffic.com/', 'MarineTraffic')}. No entran en las cuentas de PROTEO.<\/p>`;
 estiloSenal.textContent += '.otros-mapas a{color:#BA66EC;font-weight:600;pointer-events:auto}';
 ESCENAS.filter(e => ['trafico', 'extra', 'cobertura'].includes(e.k)).forEach(e => {
   const antes = e.texto;

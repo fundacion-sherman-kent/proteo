@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin">
+<title>PROTEO · barcos en vivo</title>
+<style>
+  html,body{margin:0;height:100%;background:#00121E;color:#F9F9F7;font:14px/1.35 Inter,system-ui,sans-serif;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  header{padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  h1{font-size:15px;margin:0;letter-spacing:.04em}
+  h1 span{color:#BA66EC}
+  nav{display:flex;flex-wrap:wrap;gap:5px}
+  button,header a{font:inherit;font-size:13px;color:#F9F9F7;background:#0C2233;border:1px solid #33506A;border-radius:99px;padding:4px 11px;cursor:pointer;text-decoration:none}
+  button:hover,header a:hover{border-color:#BA66EC}
+  button[aria-pressed="true"]{background:#BA66EC;border-color:#BA66EC;color:#00121E;font-weight:600}
+  p{margin:0;font-size:12px;color:#C6C6C5;flex-basis:100%}
+  #caja{position:relative;flex:1;min-height:400px;overflow:hidden;background:#B6CEEB}
+  #caja iframe{border:0;display:block}
+  /* la capa empieza debajo de la franja de VesselFinder: su marca y sus enlaces quedan a la vista y se pueden tocar */
+  #capa{position:absolute;inset:20px 0 0 0;touch-action:none;cursor:grab;overflow:hidden}
+  #capa:active{cursor:grabbing}
+  .nombre{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    text-align:center;background:#F2EFE9;color:#00121E;border:1px solid #6C7A86;border-radius:4px;font-weight:700;font-size:12px;line-height:1.2;padding:0 3px;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>PROTEO</span> · barcos en vivo</h1>
+  <nav id="zonas" aria-label="Zonas"></nav>
+  <nav aria-label="Acercar"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><a href="./">Volver a PROTEO</a></nav>
+  <p>Mapa base y barcos: VesselFinder. Nombres de las islas: Fundación Sherman Kent. Se mueve arrastrando y se acerca con la rueda o con + y −. Estos barcos no entran en las cuentas de PROTEO.</p>
+</header>
+<div id="caja">
+<!-- Código oficial de inserción de VesselFinder (https://www.vesselfinder.com/es/embed), con sus opciones documentadas.
+     Encima va una capa propia con los nombres argentinos (pedido de la dirección, 1/1/2027). La capa no deja mover el
+     mapa por dentro, porque el nombre quedaría corrido: los gestos los toma PROTEO y vuelve a cargar el mapa en el lugar.
+     Del mapa no se saca ni se guarda ningún dato. -->
+<script>
+  var ZONAS = [['Región', -15, -68, 3], ['Atlántico Sur', -50, -52, 4], ['Río de la Plata', -36, -56, 6], ['Pacífico', -20, -80, 4],
+               ['Brasil', -18, -42, 4], ['Caribe', 17, -72, 5], ['Panamá', 9, -79, 6], ['México', 22, -96, 5]];
+  var p = location.hash.slice(1).split(',').map(Number);
+  var hay = p.length === 3 && p.every(isFinite);
+  var lat = hay ? Math.max(-70, Math.min(70, p[0])) : ZONAS[0][1];
+  var lon = hay ? ((p[1] + 540) % 360) - 180 : ZONAS[0][2];
+  var z = hay ? Math.max(3, Math.min(6, Math.round(p[2]))) : ZONAS[0][3];
+  var width = "100%";
+  var height = String(Math.max(400, document.getElementById('caja').clientHeight));
+  var latitude = lat.toFixed(4);
+  var longitude = lon.toFixed(4);
+  var zoom = String(z);
+  var names = z >= 6;
+</script>
+<script src="https://www.vesselfinder.com/aismap.js"></script>
+<div id="capa"></div>
+</div>
+<script>
+(() => {
+  const caja = document.getElementById('caja'), capa = document.getElementById('capa'), marco = caja.querySelector('iframe');
+  const mundo = 256 * 2 ** z, CABEZA = 20;   // alto de la franja de VesselFinder
+  const X = l => (l + 180) / 360 * mundo;
+  const Y = f => (0.5 - Math.log(Math.tan(Math.PI / 4 + f * Math.PI / 360)) / (2 * Math.PI)) * mundo;
+  const deX = x => x / mundo * 360 - 180;
+  const deY = y => (2 * Math.atan(Math.exp((0.5 - y / mundo) * 2 * Math.PI)) - Math.PI / 2) * 180 / Math.PI;
+
+  /* dónde escribe el mapa base cada nombre inglés (medido el 1/1/2027) y el tamaño de la placa que lo tapa en cada acercamiento.
+     En el acercamiento 3 no escribe nombres: va solo el nuestro */
+  const NOMBRES = [
+    [-51.96, -59.55, {3: ['Malvinas (Arg.)', 112, 20], 4: ['Islas Malvinas (Arg.)', 130, 22], 5: ['Islas Malvinas (Arg.)', 96, 40], 6: ['Islas Malvinas (Arg.)', 150, 26]}],
+    [-54.8, -35.8, {4: ['Georgias y Sandwich del Sur (Arg.)', 100, 66], 5: ['Georgias y Sandwich del Sur (Arg.)', 100, 66], 6: ['Georgias y Sandwich del Sur (Arg.)', 190, 78]}],
+  ];
+  NOMBRES.forEach(([f, l, porZoom]) => {
+    const n = porZoom[z];
+    if (!n) return;
+    const dx = ((X(l) - X(lon) + mundo * 1.5) % mundo) - mundo / 2;
+    const e = document.createElement('div');
+    e.className = 'nombre';
+    e.textContent = n[0];
+    e.style.cssText = `left:${marco.clientWidth / 2 + dx}px;top:${(CABEZA + marco.clientHeight) / 2 + Y(f) - Y(lat) - CABEZA}px;width:${n[1]}px;height:${n[2]}px`;
+    capa.append(e);
+  });
+
+  const ir = (f, l, nz) => { history.replaceState(null, '', `#${f.toFixed(3)},${l.toFixed(3)},${Math.max(3, Math.min(6, nz))}`); location.reload(); };
+  ZONAS.forEach(([t, f, l, nz]) => {
+    const b = document.createElement('button');
+    b.textContent = t;
+    b.setAttribute('aria-pressed', Math.abs(f - lat) < .01 && Math.abs(l - lon) < .01);
+    b.onclick = () => ir(f, l, nz);
+    document.getElementById('zonas').append(b);
+  });
+  const acercar = d => { if (z + d >= 3 && z + d <= 6) ir(lat, lon, z + d); };
+  document.getElementById('mas').onclick = () => acercar(1);
+  document.getElementById('menos').onclick = () => acercar(-1);
+
+  let desde = null;
+  capa.onpointerdown = e => { desde = [e.clientX, e.clientY]; capa.setPointerCapture(e.pointerId); };
+  capa.onpointermove = e => { if (desde) { const t = `translate(${e.clientX - desde[0]}px,${e.clientY - desde[1]}px)`; marco.style.transform = capa.style.transform = t; } };
+  capa.onpointercancel = () => { desde = null; marco.style.transform = capa.style.transform = ''; };
+  capa.onpointerup = e => {
+    if (!desde) return;
+    const dx = e.clientX - desde[0], dy = e.clientY - desde[1];
+    desde = null;
+    if (Math.hypot(dx, dy) > 8) return ir(deY(Y(lat) - dy), deX(X(lon) - dx), z);
+    marco.style.transform = capa.style.transform = '';
+    /* un toque sobre los botones + y − que dibuja VesselFinder también acerca y aleja */
+    const r = caja.getBoundingClientRect(), x = r.right - e.clientX, y = e.clientY - r.top;
+    if (x > 22 && x < 66 && y > 92 && y < 128) acercar(1);
+    else if (x > 22 && x < 66 && y >= 128 && y < 164) acercar(-1);
+  };
+  capa.ondblclick = () => acercar(1);
+  let rueda = 0;
+  capa.addEventListener('wheel', e => { e.preventDefault(); clearTimeout(rueda); const d = e.deltaY < 0 ? 1 : -1; rueda = setTimeout(() => acercar(d), 180); }, {passive: false});
+  let medida = [innerWidth, innerHeight], cambio = 0;
+  addEventListener('resize', () => { clearTimeout(cambio); cambio = setTimeout(() => { if (Math.abs(innerWidth - medida[0]) > 40 || Math.abs(innerHeight - medida[1]) > 120) location.reload(); }, 500); });
+})();
+</script>
+</body>
+</html>
