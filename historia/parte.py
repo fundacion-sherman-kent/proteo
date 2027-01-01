@@ -21,6 +21,7 @@ from juntar import AMERICA, TERRITORIO, dentro
 
 AHORA = datetime.now(timezone.utc)
 HOY = AHORA.date().isoformat()
+CORTE = '2027-01-01'                  # desde ese día la fuente no recibe AISHub: lo anterior no sirve de base
 BASE_MINIMA = 7                       # días de historia antes de decir que algo se aparta de lo habitual
 OBSERVADAS = {'CN': 'China', 'HK': 'China', 'MO': 'China', 'RU': 'Rusia', 'IR': 'Irán'}
 TRES = {'CHN': 'China', 'HKG': 'China', 'RUS': 'Rusia', 'IRN': 'Irán'}
@@ -69,7 +70,7 @@ def historia(carpeta):
     ultimo = json.loads(archivos[-1].read_text(encoding='utf-8'))['fotos'][-1]
     ahora, hora = cuentas_de(ultimo), f"{archivos[-1].stem}T{ultimo['hora']}:00Z"
     diarios = []
-    for a in [a for a in archivos if a.stem < HOY][-30:]:
+    for a in [a for a in archivos if CORTE <= a.stem < HOY][-30:]:
         fotos = [cuentas_de(f) for f in json.loads(a.read_text(encoding='utf-8'))['fotos']]
         zonas = set().union(*fotos) if fotos else set()
         diarios.append({z: {m: sum(f.get(z, {}).get(m, 0) for f in fotos) / len(fotos) for m, _ in MEDIDAS} for z in zonas})

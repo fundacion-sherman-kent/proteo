@@ -260,7 +260,7 @@ def guardar(barcos, aguas, carpeta, ahora=None):
     carpeta.mkdir(exist_ok=True)
     archivo = carpeta / f'{ahora:%Y-%m-%d}.json'
     dia = json.loads(archivo.read_text(encoding='utf-8')) if archivo.exists() else {
-        'fuente': 'AIS vía Open Waters (https://openwaters.io/ais/). Cuentas: incluyen AISHub. Posiciones: solo receptores CC0.', 'fotos': []}
+        'fuente': 'AIS vía Open Waters (https://openwaters.io/ais/). Cuentas: sin AISHub desde el 1/1/2027. Posiciones: solo receptores CC0.', 'fotos': []}
     dia['fotos'].append({'hora': f'{ahora:%H:%M}', 'total': sum(cuentas.values()), 'cuentas': cuentas, 'posiciones': abiertas})
     archivo.write_text(json.dumps(dia, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f'{ahora:%Y-%m-%d %H:%M} · {sum(cuentas.values())} embarcaciones · {len(abiertas)} posiciones de licencia abierta')

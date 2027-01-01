@@ -3034,7 +3034,7 @@ function armarHoja() {
   <h3>Robos y asaltos en el mar<\/h3>${tabla(['Fecha', 'Lugar', 'Qué pasó', 'Fuente'], pirata.slice(0, 10).map(h => [esc(h.fecha), esc(h.lugar), esc(h.resumen), liga(h.url || h.fuente)]))}
   <h3>Avisos a navegantes con alcance de seguridad<\/h3>${tabla(['Emitido', 'Emisor', 'Qué avisa'], avisos.map(a => [esc(a.emitido), esc(a.emisor), esc(a.resumen)]))}
   <h3>Muertes y desapariciones de migrantes en el mar<\/h3><p>${miles(personas.length)} hechos registrados desde 2014, con ${miles(personas.reduce((s, x) => s + (x[3] || 0), 0))} muertos y ${miles(personas.reduce((s, x) => s + (x[4] || 0), 0))} desaparecidos (OIM, hasta ${esc(String(D.incidentes.hasta || ''))}).<\/p>
-  <footer><p>Fuentes: AIS vía Open Waters, con contribuidores de AISHub y receptores voluntarios (ODbL 1.0); CEPII; FMI PortWatch; NGA; OpenStreetMap (ODbL); OIM (CC BY 4.0); Marine Regions (CC BY 4.0); Naciones Unidas; Secretaría del Tratado Antártico y las enlazadas en cada tabla. Proteo junta y ordena; las conclusiones son de quien analiza.<\/p><p>Fundación Sherman Kent · fundacionkent.org<\/p><\/footer>
+  <footer><p>Fuentes: AIS vía Open Waters, receptores voluntarios y servicios públicos (ODbL 1.0; hasta el 31/12/2026, también AISHub); CEPII; FMI PortWatch; NGA; OpenStreetMap (ODbL); OIM (CC BY 4.0); Marine Regions (CC BY 4.0); Naciones Unidas; Secretaría del Tratado Antártico y las enlazadas en cada tabla. Proteo junta y ordena; las conclusiones son de quien analiza.<\/p><p>Fundación Sherman Kent · fundacionkent.org<\/p><\/footer>
   <\/article>`;
   hoja.querySelector('[data-h="imprimir"]').onclick = () => print();
   hoja.querySelector('[data-h="cerrar"]').onclick = cerrarHoja;
@@ -3167,8 +3167,9 @@ const HECHOS = () => [...D.pirateria.filas.map(h => ({fecha: h.fecha, tipo: 'Rob
   ...D.avisos.filas.map(a => ({fecha: a.emitido, tipo: 'Aviso a navegantes', donde: a.emisor, que: a.resumen, lat: a.lat, lon: a.lon}))]
   .map(h => { const [x, y] = WL(h.lon, h.lat); return {...h, x, y}; }).sort((a, b) => b.fecha.localeCompare(a.fecha));
 const recientes = dias => HECHOS().filter(h => h.fecha >= iso(Date.now() - dias * DIA));
+const desdeCorte = () => (historia?.dias || []).filter(d => d.d >= '2027-01-01');   // antes había otra red de antenas: no se compara
 function comparar() {
-  const dias = historia?.dias || [], corte = iso(Date.now() - 7 * DIA), antes = iso(Date.now() - 14 * DIA);
+  const dias = desdeCorte(), corte = iso(Date.now() - 7 * DIA), antes = iso(Date.now() - 14 * DIA);
   const ahora = dias.filter(d => d.d > corte), previa = dias.filter(d => d.d > antes && d.d <= corte);
   if (ahora.length < 4 || previa.length < 4) return null;
   const media = (l, p, i) => l.reduce((s, d) => s + (d.paises[p]?.[i] || 0), 0) / l.length;
@@ -3189,10 +3190,10 @@ function formaS() {
 }
 function textoS() {
   pedirHistoria();
-  const semana = recientes(7), c = comparar(), dias = historia?.dias || [];
+  const semana = recientes(7), c = comparar(), dias = desdeCorte();
   const roban = semana.filter(h => h.tipo !== 'Aviso a navegantes').length;
   const estado = c ? `<p class="subt">Barcos de fuera de América, promedio de la semana<\/p><ul class="datos-mar">${c.slice(0, 6).map(f => `<li><span>${esc(D.nombres[f.p])}<\/span><b>${miles(f.xa)} (${signo(Math.round(f.xa - f.xb))})<\/b><\/li>`).join('')}<\/ul>`
-    : `<p class="nota">La historia se guarda desde el 30/12/2026${dias.length ? `: hay ${miles(dias.length)} ${dias.length === 1 ? 'día' : 'días'}` : ''}. La primera comparación entre semanas sale a mediados de enero de 2027.<\/p>`;
+    : `<p class="nota">La historia se compara desde el 1/1/2027, cuando cambió la señal${dias.length ? `: hay ${miles(dias.length)} ${dias.length === 1 ? 'día' : 'días'}` : ''}. La primera comparación entre semanas sale a mediados de enero de 2027.<\/p>`;
   return `<p class="kicker">Los últimos siete días<\/p>${titulo('Qué <em>cambió<\/em>')}
   <p class="cifra"><b data-c="${semana.length}">0<\/b><small>hechos y avisos de seguridad fechados en la semana: ${miles(roban)} de robo o asalto y ${miles(semana.length - roban)} avisos a navegantes<\/small><\/p>
   ${estado}
@@ -3241,7 +3242,7 @@ function textoP() {
   const cabeza = `<p class="kicker">Parte del día${parte ? ` · ${hora(parte.hecho * 1000)}` : ''}<\/p>${titulo('Qué pasa <em>hoy<\/em>')}`;
   if (!parte) return `${cabeza}<p class="nota">${falla ? 'El parte no se pudo traer ahora. Se vuelve a pedir al entrar.' : 'Trayendo el parte.'}<\/p>`;
   const p = elegido(), con = parte.paises.filter(x => x.cambios.length);
-  const base = parte.dias_de_base < parte.base_minima ? `<p class="nota">Todavía no se compara con lo habitual: hay ${miles(parte.dias_de_base)} de ${miles(parte.base_minima)} días de historia.<\/p>` : '';
+  const base = parte.dias_de_base < parte.base_minima ? `<p class="nota">Todavía no se compara con lo habitual: hay ${miles(parte.dias_de_base)} de ${miles(parte.base_minima)} días de historia desde el 1/1/2027, cuando cambió la señal.<\/p>` : '';
   const lista = p
     ? `<ul class="datos-mar"><li><span>Con señal ahora<\/span><b>${miles(p.ahora.total)}<\/b><\/li><li><span>China · Rusia · Irán<\/span><b>${miles(p.ahora.china)} · ${miles(p.ahora.rusia)} · ${miles(p.ahora.iran)}<\/b><\/li><\/ul>
        ${p.cambios.length ? p.cambios.map(c => `<p class="que">${esc(c)}<\/p>`).join('') : '<p class="nota">Sin novedades respecto de las reglas del parte.<\/p>'}`
@@ -4347,7 +4348,7 @@ function revisar() {
       e.z = u.z;
     }
     const edad = Date.now() - u.t;
-    if (!e.callado && edad > 45 * MIN) { e.callado = true; avisar(`${o.n}: dejó de recibirse su señal (la última, ${hace(u.t)}). Puede ser falta de antena o equipo apagado.`, mmsi); }
+    if (!e.callado && edad > 45 * MIN) { e.callado = true; avisar(`${o.n}: dejó de recibirse su señal (la última, ${hace(u.t)}). Puede ser falta de antena, equipo apagado o el recorte de la fuente desde el 1/1/2027.`, mmsi); }
     else if (e.callado && edad < 10 * MIN) { e.callado = false; avisar(`${o.n}: volvió a recibirse su señal`, mmsi); }
     /* un encuentro: dos casi detenidas y juntas, sin otras alrededor (si hay varias es puerto o fondeadero) */
     if (b && b.sog < 2) {
@@ -5304,6 +5305,26 @@ const siguiente = $('#transformar');
 siguiente.title = 'Siguiente: pasar a la pantalla que sigue';
 siguiente.setAttribute('aria-label', 'Siguiente pantalla');
 })();
+
+/* desde el 1/1/2027 la fuente de señal no recibe AISHub: las pantallas que cuentan barcos lo dicen debajo del título (1/1) */
+const AVISO_SENAL = '<p class="aviso-senal">Desde el 1/1/2027 la fuente de señal perdió una de sus redes de antenas y se ven muchos menos barcos. Que no aparezca ninguno no significa que no los haya.<\/p>';
+const estiloSenal = document.createElement('style');
+estiloSenal.textContent = '.aviso-senal,.satelite-ve{display:block;font-size:13px;line-height:1.45;font-weight:400;margin:6px 0 8px;max-width:48ch;color:#C6C6C5}.satelite-ve b{color:#F9F9F7}';
+document.head.append(estiloSenal);
+ESCENAS.filter(e => ['trafico', 'extra', 'comparar', 'capas', 'puertos', 'cobertura', 'fichapais'].includes(e.k)).forEach(e => {
+  const antes = e.texto;
+  e.texto = () => antes().replace(/<\/h[12]>/, m => m + AVISO_SENAL);
+});
+
+/* otros mapas en vivo, en sus propios sitios: se enlazan, no se insertan ni se les sacan datos. El de VesselFinder
+   no se inserta: rotula las Malvinas en inglés y sus condiciones piden mostrarlo intacto (revisado el 1/1/2027) */
+const enlaceFuera = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}<\/a>`;
+const OTROS_MAPAS = `<p class="aviso-senal otros-mapas">Más barcos en vivo, en sus propios sitios: ${enlaceFuera('https://ais.prefecturanaval.gob.ar/', 'Prefectura Naval Argentina')} · ${enlaceFuera('https://www.vesselfinder.com/', 'VesselFinder')} · ${enlaceFuera('https://www.marinetraffic.com/', 'MarineTraffic')}. No entran en las cuentas de PROTEO.<\/p>`;
+estiloSenal.textContent += '.otros-mapas a{color:#BA66EC;font-weight:600;pointer-events:auto}';
+ESCENAS.filter(e => ['trafico', 'extra', 'cobertura'].includes(e.k)).forEach(e => {
+  const antes = e.texto;
+  e.texto = () => antes().replace(/<p class="aviso-senal">[^<]*<\/p>/, m => m + OTROS_MAPAS);
+});
 /* ---------- ir a una zona, un país, un barco, un puerto o una coordenada (lo agrega la plataforma) ----------
    Un botón siempre a mano abre los accesos; lo elegido se centra y se acerca en la pantalla en la que se está
    o, si esa no tiene mapa, en la que corresponde. */
@@ -5519,15 +5540,27 @@ function ponerPanel() {
   });
   panel.classList.add('alto');
 }
+/* ---------- en Tráfico y Flotas: lo que vio el satélite donde las antenas no llegan (1/1) ---------- */
+function porSatelite() {
+  const k = ESCENAS[actual]?.k;
+  if (k !== 'trafico' && k !== 'extra') return;
+  pedirMar();
+  panel.querySelector('.satelite-ve')?.remove();
+  const al = panel.querySelector('.aviso-senal');
+  if (!al || !mar) return;
+  const de = (...c) => { const n = mar.celdas.filter(x => x[3].some(([b]) => c.includes(b))).length; return n ? 'en al menos ' + nf(n) : 'en ninguna como bandera principal'; };     // cada zona trae sus cuatro banderas principales
+  al.insertAdjacentHTML('afterend', `<p class="satelite-ve"><b>Por satélite, del ${corta(mar.desde)} al ${corta(mar.hasta)}:<\/b> hubo barcos en ${nf(mar.celdas.length)} zonas del mar y los puertos de la región; de China ${de('CHN', 'HKG')}, de Rusia ${de('RUS')} y de Irán ${de('IRN')}. <button type="button" class="chip" data-versat>Ver en el mapa<\/button> ${GFW}<\/p>`);
+  panel.querySelector('[data-versat]').onclick = () => { detener(); ir(ESCENAS.findIndex(e => e.k === 'cobertura'), true); };
+}
 let firma = '';
-function rehecho() { if (actual >= 0 && ESCENAS[actual].k === 'cobertura' && ficha.hidden) ponerPanel(); }
+function rehecho() { if (actual < 0) return; if (ESCENAS[actual].k === 'cobertura' && ficha.hidden) ponerPanel(); porSatelite(); }
 setInterval(() => {
   if (actual < 0 || document.hidden || ESCENAS[actual].k !== 'cobertura') return;
   const f = fuentes().map(x => x.l.length).join();
   if (f !== firma) { firma = f; rehecho(); }
 }, 3000);
 const enlazarO = enlazar;
-enlazar = () => { enlazarO(); if (ESCENAS[actual].k === 'cobertura') { pedirOtras(); ponerPanel(); } };
+enlazar = () => { enlazarO(); if (ESCENAS[actual].k === 'cobertura') { pedirOtras(); ponerPanel(); } porSatelite(); };
 const chispasO = pintarChispas;
 pintarChispas = () => { chispasO(); if (ESCENAS[actual].k === 'cobertura') dibujar(); };
 const tocarO = tocarRegion;
