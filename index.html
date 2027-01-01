@@ -3148,11 +3148,6 @@ tocarRegion = (k, px, py) => {
   if (vistaD === 0) return elegirZona(z, false);
   paisD = z.iso; rehacer(900);
 };
-
-/* la portada final llevaba a una segunda pantalla; ahora lleva a lo que se trajo al mapa */
-const final_ = ESCENAS.find(e => e.k === 'entrar'), textoFinal = final_.texto;
-final_.texto = () => textoFinal().replace('<a class="boton" href="proteo.html">Ingresar a la plataforma<\/a>',
-  '<button type="button" class="boton" data-irk="fichapais">Ficha de mi país<\/button><button type="button" class="boton hueco" data-irk="disputas">Disputas y tratados<\/button>');
 })();
 /* ---------- qué cambió esta semana (lo agrega la plataforma) ----------
    Los hechos con fecha salen de los datos de la página. Las comparaciones, de la historia diaria que se guarda
@@ -5182,9 +5177,24 @@ window.proteoLectura = {perfil, atencion, capacidad, ANALISIS, aguasDe, irConPai
 /* ---------- la barra de pantallas, la superficie de todos los países y las capas que llevan a algo ----------
    (lo agrega la plataforma) */
 (() => {
-/* la portada final invitaba a entrar a la plataforma en la que ya se está */
-const fin = ESCENAS.findIndex(e => e.k === 'entrar');
-if (fin >= 0) ESCENAS.splice(fin, 1);
+/* la portada: el isotipo hecho de puntos y el botón Ingresar. Se ve al abrir la página, no es parte del recorrido y
+   un enlace a una pantalla entra directo (pedido de la dirección, 31/12) */
+const PORTADA = ESCENAS.findIndex(e => e.k === 'entrar');
+let porEntrar = !location.hash;
+Object.assign(ESCENAS[PORTADA], {nombre: 'Portada', dur: Infinity,
+  texto: () => `<h1>PRO<span>TEO<\/span><\/h1><p class="baj">Los mares de América Latina y el Caribe<\/p><p class="nota">La máquina recolecta y ordena. Nunca concluye.<\/p><p class="botones"><button type="button" class="boton" data-ingresar>Ingresar<\/button><\/p>`});
+const irRecorrido = ir;
+ir = (k, porMano) => {
+  let d = ((k % ESCENAS.length) + ESCENAS.length) % ESCENAS.length;
+  if (actual < 0 && porEntrar) d = PORTADA;
+  else if (d === PORTADA) d = k < 0 || k === actual - 1 ? PORTADA - 1 : 0;      // el recorrido la saltea
+  document.body.classList.toggle('en-portada', d === PORTADA);
+  irRecorrido(d, porMano);
+};
+const sinBarra = document.createElement('style');     // en la portada quedan el logo, el dibujo y el botón
+sinBarra.textContent = ['footer', '#transformar', '#ir', '.gf-boton', 'header button', '#indice', '#directo'].map(s => 'body.en-portada ' + s).join(',') + `{display:none!important}#guion [data-k="${PORTADA}"]{display:none}`;
+document.head.append(sinBarra);
+document.addEventListener('click', e => { if (e.target.closest?.('[data-ingresar]')) { ir(0); if (quieto) detener(); else andar(); } });
 
 /* ================= barra: flechas, rueda y el índice de todas las pantallas ================= */
 const guion = $('#guion');
@@ -5208,7 +5218,7 @@ menu.id = 'indice'; menu.hidden = true; menu.setAttribute('aria-label', 'Todas l
 $('#escenario').append(menu);
 function armarMenu() {
   const puestas = new Set(GRUPOS.flatMap(g => g[1]));
-  const grupos = [...GRUPOS, ['Otras', ESCENAS.map(e => e.k).filter(k => !puestas.has(k))]];
+  const grupos = [...GRUPOS, ['Otras', ESCENAS.map(e => e.k).filter(k => !puestas.has(k) && k !== 'entrar')]];
   menu.innerHTML = grupos.map(([t, ks]) => { const v = ks.map(k => ESCENAS.findIndex(e => e.k === k)).filter(i => i >= 0); return v.length ? `<div><h4>${t}<\/h4>${v.map(i => `<button type="button" data-n="${i}"${i === actual ? ' aria-current="true"' : ''}>${ESCENAS[i].nombre}<\/button>`).join('')}<\/div>` : ''; }).join('');
   menu.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { menu.hidden = true; ir(+b.dataset.n, true); });
 }
@@ -5834,7 +5844,7 @@ function deBarco(t) {
 /* lo que se ofrece cuando la respuesta no era la buscada */
 function otras(pedido, orden, todas) {
   const t = sin(pedido), iso = paisDe(t);
-  if (todas) return [...ESCENAS.map(e => e.k), 'correo'].map(k => { const [rotulo, fn] = opcion(k, iso); return [escena(k)?.nombre || rotulo, fn, k]; });
+  if (todas) return [...ESCENAS.map(e => e.k).filter(k => k !== 'entrar'), 'correo'].map(k => { const [rotulo, fn] = opcion(k, iso); return [escena(k)?.nombre || rotulo, fn, k]; });
   const temas = [...(orden ? orden.slice(0, 5).map(d => d.k) : [APRENDE(t).k]), 'parte', 'trafico', 'puertos', 'milla', 'vigilancia', 'extra', 'cruces', 'alertas'];
   return [...new Set(temas)].filter(k => k && k !== 'otro').slice(0, 8).map(k => opcion(k, iso));
 }
