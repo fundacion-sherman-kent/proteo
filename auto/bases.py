@@ -43,7 +43,9 @@ def ordenar(tierra):
         ajena = next((p for p, patron in POTENCIA if re.search(patron, texto)), None) or ('Reino Unido' if malvinas else MANDA.get(c))
         if nombre and 'Stanley' in nombre:
             nombre = nombre.replace('Port Stanley', 'Puerto Argentino').replace('Stanley', 'Puerto Argentino')
-        salida.append([MALVINAS.get(nombre, nombre), c, round(lon, 4), round(lat, 4), tipo, operador or fuerza, ajena, elemento])
+        castellano = {'Marinebasis Parera': 'Base naval Parera', 'Ministerie van Defensie': 'Ministerio de Defensa'}
+        quien = operador or fuerza
+        salida.append([MALVINAS.get(nombre, castellano.get(nombre, nombre)), c, round(lon, 4), round(lat, 4), tipo, castellano.get(quien, quien), ajena, elemento])
     # un mismo predio puede venir como varios elementos: a menos de 1 km y del mismo tipo se cuenta una vez
     unicas = []
     for b in sorted(salida, key=lambda b: (b[4], not b[0], not b[5])):
