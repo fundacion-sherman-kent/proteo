@@ -24,6 +24,7 @@ from pathlib import Path
 
 A = Path(__file__).resolve().parent
 API = 'https://ais.openwaters.io/v1/vessels/tiles'
+HUB = 'https://raw.githubusercontent.com/fundacion-sherman-kent/proteo/vivo-aishub/barcos.json'
 Z, VIGENCIA = 5, 1800
 AMERICA = set('AG AR BB BO BR BS BZ CA CL CO CR CU DM DO EC GD GT GY HN HT JM KN LC MX NI PA PE PR PY SR SV TT US UY VC VE VI'.split())
 TERRITORIO = set('AI AW BL BM BQ CW FK GF GL GP GS KY MF MQ MS PM SX TC VG'.split())
@@ -200,6 +201,22 @@ def teselas():
             yield x, y
 
 
+def sumar_aishub(barcos, ahora=None):
+    """Agrega los barcos de la otra red (rama vivo-aishub, la trae aishub.py). Devuelve cuántos sumó."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(HUB, headers={'User-Agent': 'proteo-historia'}), timeout=60) as r:
+            filas = json.load(r)['filas']
+    except Exception as e:
+        print('Sin la señal de AISHub:', type(e).__name__)
+        return 0
+    ahora, sumados = ahora or time.time(), 0
+    for mmsi, lat, lon, t, _sog, _cog, tipo, _omi, _n, _sd, bandera, *_ in filas:
+        if ahora - t <= VIGENCIA and mmsi not in barcos and -65 <= lat <= 33.5 and -122 <= lon <= -20:
+            barcos[mmsi] = {'mmsi': mmsi, 'lat': lat, 'lon': lon, 'flag': bandera, 'type': tipo, 'source': 'aishub'}
+            sumados += 1
+    return sumados
+
+
 def juntar():
     aguas = [(iso, anillos) for iso, anillos in json.loads((A / 'aguas.json').read_text(encoding='utf-8'))]
     barcos, fallas, pedidas = {}, 0, 0
@@ -220,8 +237,10 @@ def juntar():
         time.sleep(.6)
     if fallas >= pedidas / 4:
         sys.exit(f'Fallaron {fallas} de {pedidas} pedidos: no se guarda una foto incompleta.')
+    sumados = sumar_aishub(barcos)
+    print(sumados, 'sumadas por AISHub')
     carpeta = Path(os.environ.get('HISTORIA_DIR') or A / 'datos')
-    guardar(barcos.values(), aguas, carpeta / 'datos' if os.environ.get('HISTORIA_DIR') else carpeta)
+    guardar(barcos.values(), aguas, carpeta / 'datos' if os.environ.get('HISTORIA_DIR') else carpeta, aishub=sumados)
     resumir(carpeta / 'datos' if os.environ.get('HISTORIA_DIR') else carpeta, carpeta / 'resumen.json')
 
 
@@ -230,6 +249,8 @@ def resumir(datos, salida, hechos=None):
     dias = []
     for archivo in sorted(datos.glob('????-??-??.json'))[-70:]:
         fotos = json.loads(archivo.read_text(encoding='utf-8'))['fotos']
+        con = [f for f in fotos if f.get('aishub')]
+        fotos = con or fotos          # el día que vuelve AISHub no se mezclan las fotos de antes
         suma = {}
         for foto in fotos:
             for k, v in foto['cuentas'].items():
@@ -240,7 +261,7 @@ def resumir(datos, salida, hechos=None):
                 extra = bool(bandera) and bandera not in AMERICA and bandera not in TERRITORIO
                 for i, si in enumerate((True, extra, bandera in ('CN', 'HK', 'MO'), tipo == 'pesca')):
                     p[i] += v if si else 0
-        dias.append({'d': archivo.stem, 'fotos': len(fotos), 'paises': {z: [round(x / len(fotos), 1) for x in p] for z, p in suma.items()}})
+        dias.append({'d': archivo.stem, 'fotos': len(fotos), 'aishub': bool(con), 'paises': {z: [round(x / len(fotos), 1) for x in p] for z, p in suma.items()}})
     if hechos is None:
         origen = A / 'hechos.json'
         hechos = json.loads(origen.read_text(encoding='utf-8')) if origen.exists() else []
@@ -248,7 +269,7 @@ def resumir(datos, salida, hechos=None):
                                  ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 
-def guardar(barcos, aguas, carpeta, ahora=None):
+def guardar(barcos, aguas, carpeta, ahora=None, aishub=0):
     ahora = ahora or datetime.now(timezone.utc)
     cuentas, abiertas = {}, []
     for p in barcos:
@@ -260,8 +281,8 @@ def guardar(barcos, aguas, carpeta, ahora=None):
     carpeta.mkdir(exist_ok=True)
     archivo = carpeta / f'{ahora:%Y-%m-%d}.json'
     dia = json.loads(archivo.read_text(encoding='utf-8')) if archivo.exists() else {
-        'fuente': 'AIS vía Open Waters (https://openwaters.io/ais/). Cuentas: sin AISHub desde el 1/1/2027. Posiciones: solo receptores CC0.', 'fotos': []}
-    dia['fotos'].append({'hora': f'{ahora:%H:%M}', 'total': sum(cuentas.values()), 'cuentas': cuentas, 'posiciones': abiertas})
+        'fuente': 'AIS vía Open Waters (https://openwaters.io/ais/). Cuentas: Open Waters y AISHub (Data: AISHub contributors, https://www.aishub.net). Posiciones: solo receptores CC0.', 'fotos': []}
+    dia['fotos'].append({'hora': f'{ahora:%H:%M}', 'aishub': aishub, 'total': sum(cuentas.values()), 'cuentas': cuentas, 'posiciones': abiertas})
     archivo.write_text(json.dumps(dia, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f'{ahora:%Y-%m-%d %H:%M} · {sum(cuentas.values())} embarcaciones · {len(abiertas)} posiciones de licencia abierta')
 

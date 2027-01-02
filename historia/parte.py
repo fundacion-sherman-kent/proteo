@@ -71,7 +71,10 @@ def historia(carpeta):
     ahora, hora = cuentas_de(ultimo), f"{archivos[-1].stem}T{ultimo['hora']}:00Z"
     diarios = []
     for a in [a for a in archivos if CORTE <= a.stem < HOY][-30:]:
-        fotos = [cuentas_de(f) for f in json.loads(a.read_text(encoding='utf-8'))['fotos']]
+        # solo se comparan fotos armadas con las mismas redes: con AISHub o sin ella
+        fotos = [cuentas_de(f) for f in json.loads(a.read_text(encoding='utf-8'))['fotos'] if bool(f.get('aishub')) == bool(ultimo.get('aishub'))]
+        if not fotos:
+            continue
         zonas = set().union(*fotos) if fotos else set()
         diarios.append({z: {m: sum(f.get(z, {}).get(m, 0) for f in fotos) / len(fotos) for m, _ in MEDIDAS} for z in zonas})
     habitual = {}
