@@ -5886,7 +5886,7 @@ function fuentes() {
   const g = window.proteoGFW?.(), s = window.proteoSat?.().mar, boya = window.proteoAlertas?.().boya.filas || [], hoy = new Date().toISOString().slice(0, 10);
   const plat = s ? (s.todas ? s.todas.map(([lat, lon, iso, tipo]) => ({lat, lon, iso, tipo})) : s.nuevas) : [];
   return [
-    {k: 'sat', nombre: 'Barcos vistos por satélite', color: '#BA66EC', fecha: mar ? `del ${corta(mar.desde)} al ${corta(mar.hasta)}` : null,
+    {k: 'sat', nombre: 'Zonas con barcos vistos por satélite', color: '#BA66EC', fecha: mar ? `del ${corta(mar.desde)} al ${corta(mar.hasta)}` : null,
       l: (mar?.celdas || []).map(([lat, lon, horas, b]) => ({lat, lon, horas, b}))},
     {k: 'radar', nombre: 'Ecos de radar sin señal', color: '#FFFFFF', fecha: g ? `del ${corta(g.desde)} al ${corta(g.hasta)}` : null,
       l: (g?.radar || []).map(([lat, lon, n, ultima]) => ({lat, lon, n, ultima}))},
@@ -5916,6 +5916,11 @@ window.proteoOtraVia = iso => {
 
 /* ---------- en la pantalla "Lo que no se ve" ---------- */
 let marcas = [];
+/* Satélite: cada zona pesa según sus horas de barcos. Dibujarlas todas igual tapaba el mapa con una mancha
+   pareja, cortada en el rectángulo que se consulta (2/1). De lejos se ven las de más movimiento; al acercarse, todas. */
+const pisoSat = () => M.cam.ancho > 560 ? 24 : M.cam.ancho > 300 ? 8 : 0;
+const pesoSat = horas => Math.max(0, Math.min(1, Math.log10((horas + 1) / 25) / 1.8));      // de un día a unas 1.600 horas
+const bordeSat = p => Math.max(0, Math.min(1, Math.min(p.lon + 120, -20 - p.lon, p.lat + 60, 32 - p.lat) / 9));
 function dibujar() {
   if (ahora < apareceEn - 1200) return;
   const chico = movil() ? .75 : 1, cerca = Math.min(2.2, Math.max(1, 450 / M.cam.ancho));
@@ -5924,11 +5929,16 @@ function dibujar() {
   fuentes().filter(x => !apagadas.has(x.k)).forEach(f => {
     ctx2.fillStyle = f.color; ctx2.strokeStyle = f.color; ctx2.lineWidth = 1.4 * chico;
     f.l.forEach(p => {
+      if (f.k === 'sat' && p.horas < pisoSat()) return;
       const [X, Y] = WL(p.lon, p.lat), [a, b] = M.proyectar(X, Y, 2);
       if (!enPantalla(a, b)) return;
       marcas.push({a, b, f, p});
       const t = chico * cerca;
-      if (f.k === 'sat') { ctx2.globalAlpha = .55; ctx2.beginPath(); ctx2.arc(a, b, (1 + Math.min(2.4, Math.log10(p.horas + 1))) * t, 0, 6.2832); ctx2.fill(); }
+      if (f.k === 'sat') {
+        const w = pesoSat(p.horas);
+        ctx2.globalAlpha = (.14 + .7 * w * w) * (pisoSat() ? .12 + .88 * bordeSat(p) : 1);
+        ctx2.beginPath(); ctx2.arc(a, b, (.7 + 2.5 * w) * t, 0, 6.2832); ctx2.fill();
+      }
       else if (f.k === 'radar') { ctx2.globalAlpha = .75; ctx2.beginPath(); ctx2.moveTo(a - 2.6 * t, b); ctx2.lineTo(a + 2.6 * t, b); ctx2.moveTo(a, b - 2.6 * t); ctx2.lineTo(a, b + 2.6 * t); ctx2.stroke(); }
       else if (f.k === 'hecho') { ctx2.globalAlpha = .9; ctx2.beginPath(); ctx2.moveTo(a, b - 2.8 * t); ctx2.lineTo(a + 2.5 * t, b); ctx2.lineTo(a, b + 2.8 * t); ctx2.lineTo(a - 2.5 * t, b); ctx2.closePath(); ctx2.stroke(); }
       else if (f.k === 'plat') { ctx2.globalAlpha = .8; ctx2.fillRect(a - 1.6 * t, b - 1.6 * t, 3.2 * t, 3.2 * t); }
@@ -5960,7 +5970,7 @@ function ponerPanel() {
     <p class="que">${r.pct == null ? '' : r.pct ? `<b>En el ${r.pct} % del mar sin antena hay algo visto por otra vía.<\/b>` : 'Las fuentes por otra vía todavía se están trayendo.'}<\/p>
     <ul>${r.fuentes.map(f => `<li><button type="button" data-otra="${f.k}" aria-pressed="${!apagadas.has(f.k)}"><i style="background:${f.color}"><\/i><span>${f.nombre}<small>${f.fecha || (f.k === 'sat' ? 'todavía no llegó' : 'trayendo')}<\/small><\/span><b>${f.l.length ? nf(f.l.length) : '—'}<\/b><\/button><\/li>`).join('')}<\/ul>
     <p class="chips">${[['Mar austral', -62, -52.5, 270], ['Milla 201', -59, -45, 190], ['Frente a Chile', -76, -38, 260]].map(([n, lo, la, a]) => `<button type="button" class="chip" data-otrazona="${lo},${la},${a}">${n}<\/button>`).join('')}<\/p>
-    <p class="nota">Toque una marca. Atraso: satélite unos 4 días; radar, encuentros y merodeos, varios; las plataformas, meses. ${GFW}.<\/p><\/div>`);
+    <p class="nota">De lejos se marcan las zonas con más de un día de barcos en la semana: acérquese para ver todas. Toque una marca. Atraso: satélite unos 4 días; radar, encuentros y merodeos, varios; las plataformas, meses. ${GFW}.<\/p><\/div>`);
   panel.querySelectorAll('[data-otra]').forEach(b => b.onclick = () => { detener(); apagadas.has(b.dataset.otra) ? apagadas.delete(b.dataset.otra) : apagadas.add(b.dataset.otra); ponerPanel(); });
   panel.querySelectorAll('[data-otrazona]').forEach(b => b.onclick = () => {
     detener(); const [lo, la, a] = b.dataset.otrazona.split(',').map(Number), [x, y] = WL(lo, la);
