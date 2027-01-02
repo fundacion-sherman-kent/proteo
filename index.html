@@ -5189,6 +5189,9 @@ const GFW = '<a href="https://globalfishingwatch.org" target="_blank" rel="noope
 const ISO3 = 'ARG:AR BRA:BR CHL:CL PER:PE ECU:EC COL:CO VEN:VE URY:UY PRY:PY BOL:BO GUY:GY SUR:SR MEX:MX GTM:GT BLZ:BZ HND:HN SLV:SV NIC:NI CRI:CR PAN:PA CUB:CU DOM:DO HTI:HT JAM:JM TTO:TT BHS:BS BRB:BB ATG:AG DMA:DM GRD:GD KNA:KN LCA:LC VCT:VC USA:US CAN:CA CHN:CN HKG:HK MAC:MO TWN:TW KOR:KR PRK:KP JPN:JP RUS:RU IRN:IR IND:IN IDN:ID PHL:PH VNM:VN THA:TH MYS:MY SGP:SG ESP:ES PRT:PT FRA:FR GBR:GB IRL:IE NOR:NO DNK:DK SWE:SE FIN:FI ISL:IS NLD:NL BEL:BE DEU:DE ITA:IT GRC:GR MLT:MT CYP:CY TUR:TR UKR:UA POL:PL LVA:LV LTU:LT EST:EE HRV:HR LUX:LU CHE:CH LBR:LR MHL:MH VUT:VU KIR:KI TUV:TV COK:CK NZL:NZ AUS:AU FJI:FJ PNG:PG FSM:FM NRU:NR PLW:PW WSM:WS TON:TO SYC:SC MUS:MU ZAF:ZA NAM:NA AGO:AO SEN:SN GHA:GH NGA:NG CMR:CM GAB:GA GIN:GN SLE:SL TGO:TG COM:KM MAR:MA MRT:MR CPV:CV TZA:TZ KEN:KE EGY:EG SAU:SA ARE:AE QAT:QA OMN:OM ISR:IL FLK:FK CYM:KY BMU:BM VGB:VG CUW:CW SXM:SX GIB:GI IMN:IM'
   .split(' ').reduce((o, p) => { const [a, b] = p.split(':'); o[a] = b; return o; }, {});
 const pais2 = c => !c ? null : c.length === 3 ? ISO3[c] || null : c;
+/* banderas del continente y de sus islas; lo que no está acá es bandera de afuera */
+const AMERICA = new Set('AR BR CL PE EC CO VE UY PY BO GY SR MX GT BZ HN SV NI CR PA CU DO HT JM TT BS BB AG DM GD KN LC VC US CA FK KY BM VG CW SX PR VI AW AI MS TC ABW AIA MSR TCA VIR PRI BES GRL GUF GLP MTQ SPM'.split(' '));
+const avisaApagon = v => ['fishing', 'carrier', 'bunker'].includes(v.gfw || v.reg?.tipo) || v.vivo?.k === 'pesca' || Boolean(v.f) && !AMERICA.has(v.f);
 const nombreBandera = c => !c ? 'bandera sin dato' : pais2(c) ? bandera(pais2(c)) : c;
 const TIPO_GFW = {carrier: 'Frigorífico de carga', fishing: 'Pesquero', bunker: 'Abastecedor de combustible', support: 'Apoyo', cargo: 'Carga', passenger: 'Pasaje', seismic_vessel: 'Relevamiento sísmico', gear: 'Arte de pesca con señal', other_non_fishing: 'No pesquero', inactive: 'Sin actividad', insufficient_data: 'Sin dato'};
 const NIVEL = {alta: 0, media: 1, baja: 2}, COLOR = {alta: '#FB6500', media: '#BA66EC', baja: '#9AAAB5'};
@@ -5289,7 +5292,8 @@ function armar() {
     const mer = v.hechos.find(h => h.k === 'merodeo');
     if (mer && v.gfw !== 'fishing') motivo(v, ['carrier', 'bunker'].includes(v.gfw) ? 'media' : 'baja', 'merodeo', `Estuvo ${plural(Math.round(mer.horas / 24) || 1, 'día', 'días')} dando vueltas mar afuera`, mer.dia);
     const ap = v.hechos.filter(h => h.k === 'apagon');
-    if (ap.length) motivo(v, 'media', 'apagon', `Dejó de transmitir ${plural(ap.length, 'vez', 'veces')} en el período (hasta ${plural(Math.max(...ap.map(h => h.horas)), 'hora', 'horas')})`, ap[0].dia);
+    // en un carguero o un remolcador de la región, cortar la señal es corriente: queda en la historia del informe, sin aviso
+    if (ap.length && avisaApagon(v)) motivo(v, 'media', 'apagon', `Dejó de transmitir ${plural(ap.length, 'vez', 'veces')} en el período (hasta ${plural(Math.max(...ap.map(h => h.horas)), 'hora', 'horas')})`, ap[0].dia);
     const b = v.vivo;
     if (b && b.z && (b.e === 1 || b.e === 2)) {
       if (b.g === 'estado') motivo(v, 'media', 'estado', `Barco de un Estado de fuera de América en aguas de ${D.nombres[b.z]}`);
