@@ -1540,9 +1540,16 @@ function barco(p, recibido) {
   if (Number.isFinite(p.cog)) b.cog = p.cog;
   if (Number.isFinite(p.sog)) b.sog = p.sog;
   if (p.beam > 0 && p.beam < p.length) { b.largo = Number(p.length); b.manga = Number(p.beam); }
-  const z = (MARES.find(([, m]) => enForma(m, px, py)) || SUELOS.find(([, s]) => enForma(s, px, py)) || [])[0];
+  const z = zonaDe(px, py);
   if (z) b.z = z;
   return b;
+}
+const zonaDe = (px, py) => (MARES.find(([, m]) => enForma(m, px, py)) || SUELOS.find(([, s]) => enForma(s, px, py)) || [])[0];
+const edadDe = p => p.position_age_s ?? p.age_s ?? 0;
+/* lo que emite y no es un barco: balizas, boyas de artes de pesca, rescate */
+function otraSenal(p, recibido) {
+  const lon = p.X * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * p.Y))) * 180 / Math.PI, [x, y] = WL(lon, lat);
+  return {lon, lat, x, y, kind: String(p.kind), mmsi: Number(p.mmsi), n: String(p.name || 'Sin nombre declarado').slice(0, 60), z: zonaDe(...P(lon, lat)), senal: new Date(recibido - edadDe(p) * 1000).toISOString()};
 }
 
 /* ---------- volcar en la portada ---------- */
@@ -1615,6 +1622,8 @@ function sumarHub(unicos) {
 /* ---------- pedir ---------- */
 const TODAS = (() => { const n = 2 ** Z, l = []; for (let x = Math.floor(mx(-122) * n); x <= Math.floor(mx(-20) * n); x++) for (let y = Math.floor(my(33.5) * n); y <= Math.floor(my(-65) * n); y++) l.push([x, y]); return l; })();
 const guardado = new Map();
+/* posiciones viejas (más de 30 minutos, hasta una semana): no cuentan como señal de ahora; la ficha del país las muestra aparte */
+const ATRASO = 7 * 86400, atrasados = new Map(), otras = new Map();
 /* crédito que pide AISHub, a la vista junto a los datos */
 const credito = document.createElement('a');
 credito.className = 'credito-aishub'; credito.hidden = true; credito.href = 'https://www.aishub.net'; credito.target = '_blank'; credito.rel = 'noopener'; credito.textContent = 'Data: AISHub contributors';
@@ -1636,11 +1645,15 @@ async function pedir() {
     while (i < lista.length && !frena) {
       const [x, y] = lista[i++];
       try {
-        const res = await fetch(`${API}/tiles/${Z}/${x}/${y}?kind=vessel`, {referrerPolicy: 'no-referrer'});
+        const res = await fetch(`${API}/tiles/${Z}/${x}/${y}`, {referrerPolicy: 'no-referrer'});
         if (res.status === 429) { frena = +res.headers.get('Retry-After') || 60; break; }
         if (!res.ok) throw new Error(res.status);
-        const ahoraT = Date.now();
-        guardado.set(x + '/' + y, res.status === 204 ? [] : puntos(await res.arrayBuffer(), Z, x, y).filter(p => (p.position_age_s ?? p.age_s ?? 0) <= VIVO && enRegion(p.X, p.Y)).map(p => barco(p, ahoraT)));
+        const ahoraT = Date.now(), k = x + '/' + y;
+        const todo = res.status === 204 ? [] : puntos(await res.arrayBuffer(), Z, x, y).filter(p => enRegion(p.X, p.Y));
+        const barcos = todo.filter(p => !p.kind || p.kind === 'vessel');
+        guardado.set(k, barcos.filter(p => edadDe(p) <= VIVO).map(p => barco(p, ahoraT)));
+        if (completa || !atrasados.has(k)) atrasados.set(k, barcos.filter(p => edadDe(p) > VIVO && edadDe(p) <= ATRASO).map(p => barco(p, ahoraT)));
+        otras.set(k, todo.filter(p => p.kind && p.kind !== 'vessel' && edadDe(p) <= VIVO).map(p => otraSenal(p, ahoraT)));
       } catch (e) { fallas++; }
     }
   }));
@@ -1649,7 +1662,9 @@ async function pedir() {
   const unicos = new Map();
   if (bien || (ultima && Date.now() - ultima < VIVO * 1000)) guardado.forEach(l => l.forEach(b => unicos.set(b.mmsi, b)));
   viaHub = sumarHub(unicos);
-  window.proteoSenal = {aishub: viaHub};
+  const viejos = new Map();
+  atrasados.forEach(l => l.forEach(b => { if (!unicos.has(b.mmsi) && !(viejos.get(b.mmsi)?.senal > b.senal)) viejos.set(b.mmsi, b); }));
+  window.proteoSenal = {aishub: viaHub, viejos: [...viejos.values()], otras: [...otras.values()].flat()};
   credito.hidden = !viaHub;
   if (bien || viaHub) {
     if (bien) { ultima = Date.now(); vuelta++; }
@@ -3033,26 +3048,46 @@ const CON_FICHA = PAISES.filter(i => R.fichas[i] && (R.fichas[i].mar > 0 || SIN_
 const pedido = new URLSearchParams(location.hash.slice(1)).get('pais');
 let paisF = CON_FICHA.includes(pedido) ? pedido : CON_FICHA.includes('ARG') ? 'ARG' : CON_FICHA[0];
 const suyos = () => BARCOS.filter(b => b.z === paisF);
+/* todo lo demás que emite en sus aguas: posiciones viejas de barcos, otras señales, aviones, boyas, manchas y avisos */
+const viejosF = () => (window.proteoSenal?.viejos || []).filter(b => b.z === paisF);
+const otrasF = () => (window.proteoSenal?.otras || []).filter(o => o.z === paisF);
+const alertaF = k => (window.proteoAlertas?.()[k]?.filas || []).filter(a => a.pais === paisF);
+const avisosF = () => { const hoy = new Date().toISOString().slice(0, 10); return D.avisos.filas.filter(a => (!a.vence || a.vence >= hoy) && enAguas(a.lon, a.lat, paisF)).map(a => { const [x, y] = WL(a.lon, a.lat); return {...a, x, y}; }); };
+const OTRAS = {aton: ['baliza o ayuda a la navegación', 'balizas y ayudas a la navegación'], gear: ['boya de arte de pesca', 'boyas de artes de pesca'], sar: ['equipo de búsqueda y rescate', 'equipos de búsqueda y rescate'], base: ['estación en tierra', 'estaciones en tierra']};
+const claseOtra = k => OTRAS[k] || ['otra señal', 'otras señales'];
+const DEMAS = [['avion', 'avión militar', 'aviones militares', '#FFFFFF', () => alertaF('avion')], ['boya', 'boya o barco del tiempo de China, Rusia o Irán', 'boyas y barcos del tiempo de China, Rusia o Irán', '#DDE2E5', () => alertaF('boya')],
+  ['mancha', 'mancha en el agua (satélite, diez días)', 'manchas en el agua (satélite, diez días)', '#BA66EC', () => alertaF('mancha')], ['aviso', 'aviso a navegantes vigente', 'avisos a navegantes vigentes', '#FB6500', avisosF]];
+const hacedesde = t => { const h = (Date.now() - Date.parse(t)) / 36e5; return h < 1 ? `${Math.max(1, Math.round(h * 60))} minutos` : h < 48 ? `${Math.round(h)} ${Math.round(h) === 1 ? 'hora' : 'horas'}` : `${Math.round(h / 24)} días`; };
+const tramo = l => { const t = l.map(b => b.senal).sort(); const [a, b] = [hacedesde(t[t.length - 1]), hacedesde(t[0])]; return a === b ? `de hace ${a}` : `de hace entre ${a} y ${b}`; };
+const deAfuera = l => l.filter(b => b.e === 1 || b.e === 2).length;
 const celdasF = () => D.cobertura.celdas.filter(c => D.cobertura.isos[c[2]] === paisF).map(c => { const lon = c[0] / 100, lat = c[1] / 100, [x, y] = WL(lon, lat); return {x, y, lejos: c[3]}; });
 function camF() {
   const l = celdasF();
   if (!l.length) return juego({cx: -5, cy: 5, ancho: 900, alto: 930, pitch: .42, ox: .24, horizonte: .11, zonaW: .66, zonaH: .86, vaiven: .05}, {cy: -10, oy: .2, ancho: 830, zonaW: 1, zonaH: .56})();
   const xs = l.map(c => c.x), ys = l.map(c => c.y), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const ancho = Math.max(140, (Math.max(...xs) - Math.min(...xs)) * 1.2, (Math.max(...ys) - Math.min(...ys)) * 1.35);
-  return juego({cx, cy, ancho, alto: ancho * .8, pitch: .46, yaw: -.06, ox: .24, horizonte: .11, unidad: Math.max(.1, ancho / 900), zonaW: .64, zonaH: .84, vaiven: .04}, {oy: .22, ancho: ancho * .9, alto: ancho * 1.1, zonaW: 1, zonaH: .5})();
+  return juego({cx, cy, ancho, alto: ancho * .8, pitch: .46, yaw: -.06, ox: .4, horizonte: .11, unidad: Math.max(.1, ancho / 900), zonaW: .54, zonaH: .84, vaiven: .04}, {oy: .52, ancho: ancho * .9, alto: ancho * 1.1, zonaW: 1, zonaH: .27})();
 }
 function formaF() {
   M.meta = camF();
   const L = [], a = camF().ancho, s = baseTenue(L, a);
   celdasF().forEach(c => L.push([c.x, c.y, 1, C.violeta, .45, s * .9]));
-  suyos().forEach(b => L.push([b.x, b.y, 2, claseDe(b)[3], 1, s * 1.8]));
+  viejosF().forEach(b => L.push([b.x, b.y, 2, claseDe(b)[3], .5, s * 1.8]));
+  otrasF().forEach(o => L.push([o.x, o.y, 2, C.hielo, .9, s * 1.8]));
+  suyos().forEach(b => L.push([b.x, b.y, 2, claseDe(b)[3], 1, s * 2.4]));
+  DEMAS.forEach(([k, , , color, deQue]) => deQue().forEach(a => L.push([a.x, a.y, 2, color, k === 'mancha' ? .7 : 1, s * (k === 'avion' ? 2.8 : k === 'mancha' ? 1.5 : 2.2)])));
   return L;
 }
 function textoF() {
-  const l = suyos(), extra = l.filter(b => b.e === 1 || b.e === 2).length;
+  const l = suyos(), extra = deAfuera(l), v = viejosF();
+  window.pedirAviones?.(); window.pedirBoyas?.(); window.pedirManchas?.();
+  const demas = [...DEMAS.map(([, uno, varios, , deQue]) => [deQue().length, uno, varios]), ...Object.entries(otrasF().reduce((c, o) => { c[o.kind] = (c[o.kind] || 0) + 1; return c; }, {})).map(([k, n]) => [n, ...claseOtra(k)])].filter(x => x[0]);
   return `<p class="kicker">Todo lo de un país en una hoja<\/p>${titulo('Ficha <em>por país<\/em>')}
   <p><select data-fichapais aria-label="Elegir país">${CON_FICHA.map(i => `<option value="${i}"${i === paisF ? ' selected' : ''}>${esc(D.nombres[i])}<\/option>`).join('')}<\/select><\/p>
-  <p class="cifra"><b data-c="${l.length}">0<\/b><small>barcos con señal ahora en sus aguas; ${miles(extra)} de banderas de fuera de América<\/small><\/p>
+  <p class="cifra"><b data-c="${l.length}">0<\/b><small>barcos con señal en sus aguas en los últimos 30 minutos; ${miles(extra)} de banderas de fuera de América<\/small><\/p>
+  ${v.length ? `<p class="nota"><b>${miles(v.length)} barcos más con posición vieja<\/b>, ${tramo(v)} (puntos tenues); ${miles(deAfuera(v))} de banderas de fuera de América. Pueden haberse ido.<\/p>` : ''}
+  ${demas.length ? `<p class="nota">También en sus aguas: ${demas.map(([n, uno, varios]) => `${miles(n)} ${n === 1 ? uno : varios}`).join(' · ')}.<\/p>` : ''}
+  <p class="nota">Toque un punto del mapa para ver qué es.<\/p>
   <div class="chips">${chip('verhoja', '1', 'Ver la ficha y guardarla', false)}<\/div>
   ${lecturaPais(paisF)}
   <p class="nota">La ficha completa suma clases y banderas, medios, puertos, bases, hechos y fuentes, y se guarda como PDF.<\/p>`;
@@ -3084,6 +3119,9 @@ function armarHoja() {
   <p>${miles(barcos.length)} barcos con señal; ${miles(extra.length)} de banderas de fuera de América. Es lo que llega a una antena: no es todo lo que navega.<\/p>
   ${tabla(['Clase', 'Barcos'], CLASE_T.map(c => [c[1], miles(barcos.filter(b => claseDe(b) === c).length)]))}
   ${tabla(['Bandera', 'Barcos'], contar(barcos, b => b.bandera).slice(0, 10).map(([k, v]) => [esc(k), miles(v)]))}
+  ${viejosF().length ? `<h3>Posiciones viejas, ${tramo(viejosF())}<\/h3><p>${miles(viejosF().length)} barcos más, que no cuentan como señal de ahora y pueden haberse ido.<\/p>
+  ${tabla(['Nombre', 'MMSI', 'Bandera', 'Clase', 'Última posición hace'], viejosF().filter(b => b.e === 1 || b.e === 2).slice(0, 40).map(b => [esc(b.n), String(Number(b.mmsi)), esc(b.bandera), claseDe(b)?.[1] || 'Sin dato', hacedesde(b.senal)]))}<p>La tabla lista solo banderas de fuera de América${deAfuera(viejosF()) > 40 ? `; se muestran 40 de ${miles(deAfuera(viejosF()))}` : ''}.<\/p>` : ''}
+  <h3>Otras señales en sus aguas<\/h3>${tabla(['Qué', 'Cuántas'], [...DEMAS.map(([, , varios, , deQue]) => [varios, deQue().length]), ...['aton', 'gear', 'sar', 'base'].map(k => [claseOtra(k)[1], otrasF().filter(o => o.kind === k).length])].filter(x => x[1]).map(([q, n]) => [q[0].toUpperCase() + q.slice(1), miles(n)]))}
   <h2>Presencia de fuera de América<\/h2>
   ${tabla(['Nombre', 'MMSI', 'Bandera', 'Clase'], extra.slice(0, 40).map(b => [esc(b.n), String(Number(b.mmsi)), esc(b.bandera), claseDe(b)?.[1] || 'Sin dato']))}${extra.length > 40 ? `<p>Se muestran 40 de ${miles(extra.length)}.<\/p>` : ''}
   <p>La bandera no dice quién es el dueño ni quién opera el barco.<\/p>`}
@@ -3120,6 +3158,24 @@ fichaMar = iso => {
   if (!CON_FICHA.includes(iso)) return;
   c.insertAdjacentHTML('afterend', ' <button type="button" class="chip" data-hojade>Ver la ficha del país<\/button>');
   ficha.querySelector('[data-hojade]').onclick = () => { detener(); paisF = iso; armarHoja(); };
+};
+/* tocando un punto de la ficha se abre lo que es */
+const tocarF = tocar;
+tocar = (px, py) => {
+  tocarF(px, py);
+  if (ESCENAS[actual].k !== 'fichapais') return;
+  let mejor = null, d = 14;
+  const mirar = (o, clase) => { const [x, y] = M.proyectar(o.x, o.y, 2), q = Math.hypot(x - px, y - py); if (q < d) { d = q; mejor = [o, clase]; } };
+  viejosF().forEach(o => mirar(o, 'barco')); otrasF().forEach(o => mirar(o, 'otra')); DEMAS.forEach(([k, , , , deQue]) => deQue().forEach(o => mirar(o, k))); suyos().forEach(o => mirar(o, 'barco'));
+  if (!mejor) { ficha.hidden = true; return; }
+  const [o, clase] = mejor;
+  if (clase === 'barco') return void fichaBarco(o);
+  const dato = {otra: [claseOtra(o.kind)[0], o.n, [['Número MMSI', o.mmsi], ['Señal', `hace ${hacedesde(o.senal || Date.now())}`]]],
+    avion: ['Avión militar', o.vuelo || o.matricula || o.hex, [['Tipo', o.tipo], ['Matrícula', o.matricula], ['Altura', o.altura], ['Velocidad', o.nudos != null ? `${miles(o.nudos)} nudos` : null]]],
+    boya: [o.barco ? 'Barco que informa el tiempo' : 'Boya o flotador', o.ref, [['Programa', o.programa], ['Modelo', o.modelo]]],
+    mancha: ['Mancha en el agua vista por satélite', 'Posible hidrocarburo', [['Superficie', o.km2 ? `${miles(Math.round(o.km2))} km²` : null], ['Fecha', String(o.fecha || '').slice(0, 10)], ['Fuente', 'SkyTruth Cerulean']]],
+    aviso: ['Aviso a navegantes', o.emisor, [['Emitido', o.emitido], ['Qué avisa', o.resumen]]]}[clase];
+  abrirFicha(`<p class="tipo">${esc(dato[0])}<\/p><h3 class="chico">${esc(dato[1] || 'Sin dato')}<\/h3><dl>${dato[2].map(([k, val]) => `<dt>${k}<\/dt><dd>${esc(String(val ?? 'Sin dato'))}<\/dd>`).join('')}<\/dl>`);
 };
 ESCENAS.splice(ESCENAS.findIndex(e => e.k === 'comparar') + 1, 0, {k: 'fichapais', nombre: 'Ficha por país', dur: 11000, cam: camF, forma: formaF, texto: textoF, rotulos: () => []});
 IR_PAIS.fichapais = i => { if (CON_FICHA.includes(i)) paisF = i; };
