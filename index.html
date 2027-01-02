@@ -5241,10 +5241,11 @@ function puertoDe(omi) {
   return l;
 }
 const omiDe = v => v.omi || Number(String(DETALLE.get(v.mmsi)?.imo || '').replace(/\D/g, '')) || 0;
+const comoFigura = (v, x) => llano(x.nombre) && llano(x.nombre) !== llano(v.n) ? `, donde figura como ${x.nombre}` : '';
 function motivosDe(v) {
   if (v.omi || !omiDe(v)) return v.motivos;
   const omi = omiDe(v), s2 = !v.sancion && sancionDe(v.mmsi, omi);
-  return [...v.motivos, ...(s2?.firme ? [{nivel: 'alta', texto: `En la lista de sanciones de ${[...s2.quien].join(', ')}`}] : []), ...puertoDe(omi)].sort((a, b) => NIVEL[a.nivel] - NIVEL[b.nivel]);
+  return [...v.motivos, ...(s2?.firme ? [{nivel: 'alta', texto: `En la lista de sanciones de ${[...s2.quien].join(', ')}${comoFigura(v, s2)}`}] : []), ...puertoDe(omi)].sort((a, b) => NIVEL[a.nivel] - NIVEL[b.nivel]);
 }
 function armar() {
   const g = window.proteoGFW?.();
@@ -5272,7 +5273,7 @@ function armar() {
   for (const v of m.values()) {
     v.omi = Number(String(v.vivo?.omi || v.reg?.omi || '').replace(/\D/g, '')) || 0;
     v.sancion = sancionDe(v.mmsi, v.omi);
-    if (v.sancion) motivo(v, v.sancion.firme ? 'alta' : 'media', 'sancion', `En la lista de sanciones de ${[...v.sancion.quien].join(', ')}${v.sancion.firme ? '' : ' (coincide solo el número MMSI: puede ser otro barco)'}`);
+    if (v.sancion) motivo(v, v.sancion.firme ? 'alta' : 'media', 'sancion', `En la lista de sanciones de ${[...v.sancion.quien].join(', ')}${comoFigura(v, v.sancion)}${v.sancion.firme ? '' : ' (coincide solo el número MMSI: puede ser otro barco)'}`);
     if (v.omi) v.motivos.push(...puertoDe(v.omi));
     v.hechos.sort((a, b) => String(b.dia).localeCompare(String(a.dia)));
     if (v.gfw === 'gear') continue;
@@ -5355,7 +5356,7 @@ const fuera = v => {
 };
 function datos(v) {
   const b = v.vivo, p = DETALLE.get(v.mmsi) || {}, x = p.particulars || {}, r = v.reg || {};
-  const duenos = (r.duenos || []).map(([n, f, desde, hasta]) => `${n}${f ? ` (${nombreBandera(f)})` : ''}${desde ? `, desde ${dd(desde)}` : ''}${hasta ? ` hasta ${dd(hasta)}` : ''}`);
+  const duenos = (r.duenos || []).map(([n, f, desde, hasta]) => `${n}${f ? ` (${nombreBandera(f)})` : ''}${desde && hasta ? `, en los registros del ${dd(desde)} al ${dd(hasta)}` : desde ? `, en los registros desde el ${dd(desde)}` : ''}`);
   return [['MMSI', v.mmsi || null], ['Matrícula OMI', v.omi || p.imo], ['Señal distintiva', b?.sd || p.callsign || r.sd], ['Clase', v.tipo], ['Bandera', v.f ? nombreBandera(v.f) : null],
     ['Eslora', b?.largo ? `${b.largo} m` : r.eslora ? `${miles(r.eslora)} m` : null], ['Arqueo bruto', x.gross_tonnage || r.arqueo ? miles(x.gross_tonnage || r.arqueo) : null],
     ['Año de construcción', x.year_built], ['Operador', x.operator], ['Dueño según registros', duenos.join('; ') || null],
