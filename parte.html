@@ -66,7 +66,7 @@ fetch(URL_P, {referrerPolicy: 'no-referrer', cache: 'no-store'}).then(r => r.ok 
   <p class="nota">Este parte cuenta lo que emite señal y lo que informan las fuentes, y lo compara con lo habitual. No concluye ni atribuye intenciones. La señal llega de antenas en la costa: lejos de ella faltan barcos, y que no haya dato no significa que no haya actividad.${j.dias_de_base < j.base_minima ? ` La comparación con lo habitual empieza a los ${j.base_minima} días de historia; hay ${j.dias_de_base}.` : ''}${j.faltan.length ? ` En esta vuelta no llegó: ${esc(j.faltan.join(', '))}.` : ''}</p>
   <nav>${[...j.paises].sort((x, y) => x.nombre.localeCompare(y.nombre)).map(p => `<a href="#${esc(p.iso)}">${esc(p.nombre)}</a>`).join('')}</nav>
   ${j.paises.map(p => pais(p, j)).join('')}
-  <p class="nota">Fuentes: AIS vía Open Waters, con contribuidores de AISHub y receptores voluntarios (ODbL 1.0) · Global Fishing Watch (CC BY-NC 4.0) · SkyTruth Cerulean (CC BY-SA 4.0) · NGA ASAM · adsb.lol (ODbL) · servicios hidrográficos, con enlace en cada aviso.</p>`;
+  <p class="nota">Fuentes: AIS vía Open Waters y receptores voluntarios (ODbL 1.0) · Global Fishing Watch (CC BY-NC 4.0) · SkyTruth Cerulean (CC BY-SA 4.0) · NGA ASAM · adsb.lol (ODbL) · servicios hidrográficos, con enlace en cada aviso.</p>`;
   document.getElementById('imprimir').onclick = () => print();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }).catch(() => { document.getElementById('cuando').textContent = 'El parte no se pudo traer ahora. Recargue la página en unos minutos.'; });

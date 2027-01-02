@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net;script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/ https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; style-src 'unsafe-inline'; img-src 'self' data: https://gibs.earthdata.nasa.gov https://raw.githubusercontent.com; font-src data:; base-uri 'none'; form-action https://fundacionkent.org">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://ais.openwaters.io wss://ais.openwaters.io https://services.arcgis.com https://api.cerulean.skytruth.org https://www.ocean-ops.org https://raw.githubusercontent.com https://services9.arcgis.com https://api.github.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com;script-src 'unsafe-inline' https://www.googletagmanager.com 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/ https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; style-src 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://gibs.earthdata.nasa.gov https://raw.githubusercontent.com; font-src data:; base-uri 'none'; form-action https://fundacionkent.org">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Mapa público y gratuito de los mares de América Latina y el Caribe: barcos, puertos, las 200 millas, cables y alertas. Fundación Sherman Kent.">
 <meta property="og:type" content="website">
@@ -392,7 +392,7 @@ body:has(#panel.e-ajenos) .fuentes{display:none}
  </header>
  <section id="panel" aria-live="polite"></section>
  <div id="ficha" hidden></div>
- <p class="fuentes">Límites: Marine Regions, CC BY 4.0 · Señal: AIS vía Open Waters, con contribuidores de AISHub y receptores voluntarios (ODbL 1.0) · Puertos: World Port Index, NGA · Astilleros y varaderos: © colaboradores de OpenStreetMap (ODbL) · Cables submarinos: © colaboradores de OpenStreetMap (ODbL), trazado parcial · Antártida: COMNAP (uso educativo y no comercial) y Natural Earth · Piratería: NGA, Anti-Shipping Activity Messages · Manchas: SkyTruth Cerulean (CC BY-SA 4.0) · Boyas: OceanOPS · Aviones: adsb.lol (ODbL 1.0) · Comercio: CEPII, BACI (Etalab 2.0) · Sanciones: OFAC, Departamento del Tesoro de Estados Unidos, y OpenSanctions (CC BY-NC 4.0, uso no comercial) · Pasos: FMI, PortWatch · Incidentes: Proyecto Migrantes Desaparecidos de la OIM (CC BY 4.0), filtrado a los hechos en el mar o la costa · Contains information from the Open Waters AIS volunteer database · Puertos y pasos (2025): Fondo Monetario Internacional, PortWatch · Rutas ilícitas: SIWA · Noche: NASA GIBS, VIIRS · Cifra de flota: Prefectura Naval Argentina · Ríos: Natural Earth y © OpenStreetMap</p>
+ <p class="fuentes">Límites: Marine Regions, CC BY 4.0 · Señal: AIS vía Open Waters y receptores voluntarios (ODbL 1.0) · Actividad en el mar: Powered by Global Fishing Watch (globalfishingwatch.org, CC BY-NC 4.0) · Mapa de barcos en vivo, en pantalla aparte: VesselFinder · Puertos: World Port Index, NGA · Astilleros y varaderos: © colaboradores de OpenStreetMap (ODbL) · Cables submarinos: © colaboradores de OpenStreetMap (ODbL), trazado parcial · Antártida: COMNAP (uso educativo y no comercial) y Natural Earth · Piratería: NGA, Anti-Shipping Activity Messages · Manchas: SkyTruth Cerulean (CC BY-SA 4.0) · Boyas: OceanOPS · Aviones: adsb.lol (ODbL 1.0) · Comercio: CEPII, BACI (Etalab 2.0) · Sanciones: OFAC, Departamento del Tesoro de Estados Unidos, y OpenSanctions (CC BY-NC 4.0, uso no comercial) · Pasos: FMI, PortWatch · Incidentes: Proyecto Migrantes Desaparecidos de la OIM (CC BY 4.0), filtrado a los hechos en el mar o la costa · Contains information from the Open Waters AIS volunteer database · Puertos y pasos (2025): Fondo Monetario Internacional, PortWatch · Rutas ilícitas: SIWA · Noche: NASA GIBS, VIIRS · Cifra de flota: Prefectura Naval Argentina · Ríos: Natural Earth y © OpenStreetMap</p>
  <footer><div id="guion" role="tablist" aria-label="Recorrido"></div><button type="button" id="pausa" aria-label="Pausar el recorrido">❚❚</button></footer>
  <button type="button" id="transformar" aria-label="Transformar: pasar a la forma siguiente" title="Transformar">↻</button>
 </div>
@@ -3102,7 +3102,7 @@ function armarHoja() {
   <h3>Robos y asaltos en el mar<\/h3>${tabla(['Fecha', 'Lugar', 'Qué pasó', 'Fuente'], pirata.slice(0, 10).map(h => [esc(h.fecha), esc(h.lugar), esc(h.resumen), liga(h.url || h.fuente)]))}
   <h3>Avisos a navegantes con alcance de seguridad<\/h3>${tabla(['Emitido', 'Emisor', 'Qué avisa'], avisos.map(a => [esc(a.emitido), esc(a.emisor), esc(a.resumen)]))}
   <h3>Muertes y desapariciones de migrantes en el mar<\/h3><p>${miles(personas.length)} hechos registrados desde 2014, con ${miles(personas.reduce((s, x) => s + (x[3] || 0), 0))} muertos y ${miles(personas.reduce((s, x) => s + (x[4] || 0), 0))} desaparecidos (OIM, hasta ${esc(String(D.incidentes.hasta || ''))}).<\/p>
-  <footer><p>Fuentes: AIS vía Open Waters, receptores voluntarios y servicios públicos (ODbL 1.0); Data: AISHub contributors (aishub.net); CEPII; FMI PortWatch; NGA; OpenStreetMap (ODbL); OIM (CC BY 4.0); Marine Regions (CC BY 4.0); Naciones Unidas; Secretaría del Tratado Antártico y las enlazadas en cada tabla. Proteo junta y ordena; las conclusiones son de quien analiza.<\/p><p>Fundación Sherman Kent · fundacionkent.org<\/p><\/footer>
+  <footer><p>Fuentes: AIS vía Open Waters, receptores voluntarios y servicios públicos (ODbL 1.0); ${window.proteoSenal?.aishub ? 'Data: AISHub contributors (aishub.net); ' : ''}CEPII; FMI PortWatch; NGA; OpenStreetMap (ODbL); OIM (CC BY 4.0); Marine Regions (CC BY 4.0); Naciones Unidas; Secretaría del Tratado Antártico y las enlazadas en cada tabla. Proteo junta y ordena; las conclusiones son de quien analiza.<\/p><p>Fundación Sherman Kent · fundacionkent.org<\/p><\/footer>
   <\/article>`;
   hoja.querySelector('[data-h="imprimir"]').onclick = () => print();
   hoja.querySelector('[data-h="cerrar"]').onclick = cerrarHoja;
@@ -3359,7 +3359,7 @@ function pedirSat() {
   pedido = Date.now();
   const traer = n => fetch(BASE_S + n, {referrerPolicy: 'no-referrer', cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
   const si = n => traer(n).catch(() => null);      // las capas que todavía no están publicadas simplemente no se muestran
-  Promise.all([traer('satelite.json'), si('compras.json'), si('claros.json'), si('plataformas.json')]).then(([s, c, o, p]) => {
+  Promise.all([traer('satelite.json'), si('compras.json'), (BASE_S.startsWith('satelite/') ? si('claros.json') : null), si('plataformas.json')]).then(([s, c, o, p]) => {
     sat = s; compras = c; claros = o; mar = p; falla = false; if (ESCENAS[actual]?.k === 'satelite') rehacer(700);
   }).catch(() => { falla = true; pedido = 0; });
 }
@@ -5009,7 +5009,7 @@ const cruceDe = c => ({t: `${esc(c.titulo)}. <small>${esc(c.verificar)}<\/small>
 const ANALISIS = {
   quien() {
     const de = BARCOS.filter(extra), en = tope(de, b => b.z);
-    return {titulo: 'Quién está en cada mar', titular: `De ${nf(BARCOS.length)} barcos con señal, ${nf(de.length)} llevan bandera de fuera de América.`,
+    return {titulo: 'Quién está en cada mar', titular: `${/, en vivo$/.test(R.hora) ? 'De' : 'En la foto guardada: de'} ${nf(BARCOS.length)} barcos con señal, ${nf(de.length)} llevan bandera de fuera de América.`,
       bloques: [['Donde más hay', listaPaises(en, n => pl(n, 'barco de fuera de América', 'barcos de fuera de América'))], ['Por dónde empezar', primeros(4)]], limite: ORDEN_DICHO};
   },
   parte() {
@@ -5501,7 +5501,7 @@ function bajarLista() {
   const celda = x => { let s = String(x ?? ''); if (typeof x !== 'number' && /^[=+\-@]/.test(s)) s = "'" + s; return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const filas = [['Buque', 'MMSI', 'OMI', 'Bandera', 'Clase', 'Prioridad', 'Motivos', 'Latitud', 'Longitud'], ...filtrados().map(v => { const pos = v.vivo?.fuente === 'aishub' ? null : v.pos; return [v.n, v.mmsi, v.omi || '', v.f ? nombreBandera(v.f) : '', v.tipo || '', v.nivel || '', v.motivos.map(m => m.texto).join(' / '), pos?.[0] ?? '', pos?.[1] ?? '']; })];
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + filas.map(f => f.map(celda).join(';')).join('\r\n') + '\r\nFuente: Proteo. AIS vía Open Waters y AISHub (las posiciones de AISHub no van en esta lista); Global Fishing Watch (CC BY-NC 4.0); OFAC y OpenSanctions (CC BY-NC 4.0).'], {type: 'text/csv;charset=utf-8'}));
+  a.href = URL.createObjectURL(new Blob(['﻿' + filas.map(f => f.map(celda).join(';')).join('\r\n') + '\r\nFuente: Proteo. AIS vía Open Waters' + (window.proteoSenal?.aishub ? ' y AISHub (las posiciones de AISHub no van en esta lista)' : '') + '; Global Fishing Watch (CC BY-NC 4.0); OFAC y OpenSanctions (CC BY-NC 4.0).'], {type: 'text/csv;charset=utf-8'}));
   a.download = `proteo-buques-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
@@ -6450,6 +6450,39 @@ document.getElementById('creditos')?.addEventListener('click', () => setTimeout(
   new ResizeObserver(pedir).observe(lista);
   addEventListener('resize', pedir);
   pedir();
+})();
+/* ---------- contador de visitas (lo agrega la plataforma) ----------
+   La misma medición de SIWA y FEMÓNOE (Google Analytics 4, IP anonimizada, decisión de la dirección del 22/10/2026),
+   con su cartel de cookies. Quien no quiera que lo cuenten lo dice en el cartel y no se carga nada. Solo cuenta en las
+   direcciones públicas: una prueba local o un robot de la casa no es una visita. */
+(() => {
+  const GA = 'G-L9ZDDH81GB', LLAVE = 'proteo_medicion';
+  const publica = /(^|\.)fundacionkent\.org$/.test(location.hostname) || (location.hostname === 'fundacion-sherman-kent.github.io' && location.pathname.startsWith('/proteo/'));
+  if (!publica) return;
+  let eleccion = null;
+  try { eleccion = localStorage.getItem(LLAVE); } catch (e) {}
+  if (eleccion === 'no') return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', GA, {anonymize_ip: true, linker: {domains: ['fundacionkent.org', 'siwa.fundacionkent.org', 'femonoe.fundacionkent.org', 'ysyry.fundacionkent.org', 'proteo.fundacionkent.org', 'fundacion-sherman-kent.github.io']}});
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
+  if (eleccion === 'si') return;
+  const estilo = document.createElement('style');
+  estilo.textContent = '#cookies{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:9999;max-width:560px;margin:0 auto;background:#00121E;color:#F9F9F7;border:1px solid #33506A;border-radius:14px;padding:12px 14px;font:13px/1.5 Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#cookies p{flex:1;min-width:220px;margin:0}#cookies a{color:#FB6500}#cookies button{font:inherit;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid #FB6500;background:#FB6500;color:#fff}#cookies button.no{background:transparent;border-color:#667B89;font-weight:500}';
+  const caja = document.createElement('div');
+  caja.id = 'cookies'; caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-label', 'Aviso de cookies');
+  caja.innerHTML = '<p>Medimos las visitas con cookies de Google Analytics, con la IP anonimizada, para saber cuánta gente usa PROTEO. <a href="https://fundacionkent.org/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad<\/a>.<\/p><button type="button" class="si">Entendido<\/button><button type="button" class="no">No medirme<\/button>';
+  const elegir = v => { try { localStorage.setItem(LLAVE, v); } catch (e) {} caja.remove(); };
+  caja.querySelector('.si').onclick = () => elegir('si');
+  caja.querySelector('.no').onclick = () => {
+    window['ga-disable-' + GA] = true;
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => n.startsWith('_ga')).forEach(n => { document.cookie = n + '=; Max-Age=0; path=/'; });
+    elegir('no');
+  };
+  document.head.append(estilo);
+  document.body.append(caja);
 })();
 
 </script>

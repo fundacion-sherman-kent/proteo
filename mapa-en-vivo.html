@@ -25,6 +25,8 @@
   #capa:active{cursor:grabbing}
   .nombre{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;display:flex;align-items:center;justify-content:center;
     text-align:center;background:#F2EFE9;color:#00121E;border:1px solid #6C7A86;border-radius:4px;font-weight:700;font-size:12px;line-height:1.2;padding:0 3px;pointer-events:none}
+  .sin{display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 20px;text-align:center;color:#00121E;max-width:520px;margin:0 auto}
+  .sin a{color:#00121E;background:#F2EFE9;border:1px solid #6C7A86;border-radius:99px;padding:6px 14px;text-decoration:none;font-weight:600}
 </style>
 </head>
 <body>
@@ -61,6 +63,14 @@
 <script>
 (() => {
   const caja = document.getElementById('caja'), capa = document.getElementById('capa'), marco = caja.querySelector('iframe');
+  document.getElementById('informe').onsubmit = e => { e.preventDefault(); location.href = './#ver=buques&q=' + encodeURIComponent(e.target.querySelector('input').value.trim()); };
+  if (!marco) {      // un bloqueador o el propio navegador no dejaron cargar el mapa de VesselFinder
+    capa.remove();
+    document.querySelectorAll('#zonas, #mas, #menos').forEach(e => { e.style.display = 'none'; });
+    caja.innerHTML = '<div class="sin"><b>El mapa de VesselFinder no se pudo cargar en este navegador.</b><span>Puede ser un bloqueador de publicidad o de contenido. Puede abrirlo en su página, o volver a PROTEO: el mapa propio funciona igual.</span>'
+      + '<a href="https://www.vesselfinder.com/es" target="_blank" rel="noopener">Abrir VesselFinder</a><a href="https://ais.prefecturanaval.gob.ar/" target="_blank" rel="noopener">Prefectura Naval Argentina</a><a href="./">Volver a PROTEO</a></div>';
+    return;
+  }
   const mundo = 256 * 2 ** z, CABEZA = 20;   // alto de la franja de VesselFinder
   const X = l => (l + 180) / 360 * mundo;
   const Y = f => (0.5 - Math.log(Math.tan(Math.PI / 4 + f * Math.PI / 360)) / (2 * Math.PI)) * mundo;
@@ -92,7 +102,6 @@
     b.onclick = () => ir(f, l, nz);
     document.getElementById('zonas').append(b);
   });
-  document.getElementById('informe').onsubmit = e => { e.preventDefault(); location.href = './#ver=buques&q=' + encodeURIComponent(e.target.querySelector('input').value.trim()); };
   const acercar = d => { if (z + d >= 3 && z + d <= 6) ir(lat, lon, z + d); };
   document.getElementById('mas').onclick = () => acercar(1);
   document.getElementById('menos').onclick = () => acercar(-1);
