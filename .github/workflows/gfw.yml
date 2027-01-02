@@ -29,6 +29,7 @@ jobs:
           mkdir "$RUNNER_TEMP/vivo" && cd "$RUNNER_TEMP/vivo"
           cp ../gfw.json .
           test -f ../mar.json && cp ../mar.json .
+          test -f ../buques.json && cp ../buques.json .
           git init -q -b vivo-gfw
           git config user.name fundacion-sherman-kent
           git config user.email 322812137+fundacion-sherman-kent@users.noreply.github.com

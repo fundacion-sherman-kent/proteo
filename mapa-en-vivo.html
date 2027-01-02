@@ -15,6 +15,8 @@
   button,header a{font:inherit;font-size:13px;color:#F9F9F7;background:#0C2233;border:1px solid #33506A;border-radius:99px;padding:4px 11px;cursor:pointer;text-decoration:none}
   button:hover,header a:hover{border-color:#BA66EC}
   button[aria-pressed="true"]{background:#BA66EC;border-color:#BA66EC;color:#00121E;font-weight:600}
+  #informe{display:flex;gap:5px;flex:1;min-width:230px;max-width:420px}
+  #informe input{flex:1;min-width:0;font:inherit;font-size:13px;color:#F9F9F7;background:#0C2233;border:1px solid #33506A;border-radius:99px;padding:4px 12px}
   p{margin:0;font-size:12px;color:#C6C6C5;flex-basis:100%}
   #caja{position:relative;flex:1;min-height:400px;overflow:hidden;background:#B6CEEB}
   #caja iframe{border:0;display:block}
@@ -30,6 +32,7 @@
   <h1><span>PROTEO</span> · barcos en vivo</h1>
   <nav id="zonas" aria-label="Zonas"></nav>
   <nav aria-label="Acercar"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><a href="./">Volver a PROTEO</a></nav>
+  <form id="informe" role="search"><input type="search" minlength="3" maxlength="40" required placeholder="Nombre o MMSI de un barco" aria-label="Nombre o MMSI de un barco"><button type="submit">Ver su informe</button></form>
   <p>Mapa base y barcos: VesselFinder. Nombres de las islas: Fundación Sherman Kent. Se mueve arrastrando y se acerca con la rueda o con + y −. Estos barcos no entran en las cuentas de PROTEO.</p>
 </header>
 <div id="caja">
@@ -89,6 +92,7 @@
     b.onclick = () => ir(f, l, nz);
     document.getElementById('zonas').append(b);
   });
+  document.getElementById('informe').onsubmit = e => { e.preventDefault(); location.href = './#ver=buques&q=' + encodeURIComponent(e.target.querySelector('input').value.trim()); };
   const acercar = d => { if (z + d >= 3 && z + d <= 6) ir(lat, lon, z + d); };
   document.getElementById('mas').onclick = () => acercar(1);
   document.getElementById('menos').onclick = () => acercar(-1);

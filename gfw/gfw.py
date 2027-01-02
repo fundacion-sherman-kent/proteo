@@ -1,4 +1,4 @@
-"""Tarea diaria de Global Fishing Watch. La corre GitHub (gfw.yml) y deja gfw.json en la rama "vivo-gfw".
+"""Tarea diaria de Global Fishing Watch. La corre GitHub (gfw.yml) y deja gfw.json, mar.json y buques.json en la rama "vivo-gfw".
 
 La clave llega en la variable GFW_TOKEN (secreto del repositorio). No va en la página ni en este archivo.
 Condiciones: solo uso no comercial (CC BY-NC 4.0) y la leyenda "Powered by Global Fishing Watch" enlazada.
@@ -35,9 +35,9 @@ def rectangulo(oeste, sur, este, norte):
 REGION = rectangulo(-120, -60, -20, 32)
 
 
-def pedir(camino, parametros, cuerpo, intentos=4):
+def pedir(camino, parametros, cuerpo=None, intentos=4):
     url = API + camino + '?' + urllib.parse.urlencode(parametros)
-    pedido = urllib.request.Request(url, data=json.dumps(cuerpo).encode(), method='POST', headers={
+    pedido = urllib.request.Request(url, data=None if cuerpo is None else json.dumps(cuerpo).encode(), method='GET' if cuerpo is None else 'POST', headers={
         'Authorization': 'Bearer ' + os.environ['GFW_TOKEN'], 'Content-Type': 'application/json', 'User-Agent': 'Proteo'})
     for i in range(intentos):
         try:
@@ -50,8 +50,13 @@ def pedir(camino, parametros, cuerpo, intentos=4):
             time.sleep(60 * (i + 1))
 
 
+IDS = {}          # número MMSI -> identificador de Global Fishing Watch, para pedir después sus registros
+
+
 def barco(v):
     v = v or {}
+    if v.get('ssvid') and v.get('id'):
+        IDS.setdefault(str(v['ssvid']), v['id'])
     return [(v.get('name') or '').strip()[:40], v.get('flag') or '', str(v.get('ssvid') or ''), v.get('type') or '']
 
 
@@ -60,12 +65,12 @@ def horas(e):
     return round((b - a).total_seconds() / 3600)
 
 
-def hechos(dataset, desde, hasta):
-    """Todas las entradas de un tipo de hecho en la región, de a 500."""
+def hechos(dataset, desde, hasta, filtro=None):
+    """Todas las entradas de un tipo de hecho en la región (o de los barcos que diga el filtro), de a 500."""
     offset, salida = 0, []
     for _ in range(20):
         j = pedir('events', {'offset': offset, 'limit': 500},
-                  {'datasets': [dataset], 'startDate': desde, 'endDate': hasta, 'geometry': REGION})
+                  {'datasets': [dataset], 'startDate': desde, 'endDate': hasta, **(filtro or {'geometry': REGION})})
         salida += j.get('entries', [])
         offset = j.get('nextOffset')
         if not offset:
@@ -90,7 +95,8 @@ def merodeo(desde, hasta):
     filas = []
     for e in hechos('public-global-loitering-events:latest', desde, hasta):
         m = e.get('loitering') or {}
-        if (m.get('totalTimeHours') or 0) < 12 or (m.get('averageDistanceFromShoreKm') or 0) < 50:
+        # más de un mes en el mismo sector es una instalación fija (las plataformas petroleras tapaban a los barcos)
+        if not 12 <= (m.get('totalTimeHours') or 0) <= 720 or (m.get('averageDistanceFromShoreKm') or 0) < 50:
             continue
         filas.append([round(e['position']['lat'], 3), round(e['position']['lon'], 3), e['start'][:10],
                       round(m['totalTimeHours']), barco(e.get('vessel'))])
@@ -167,6 +173,84 @@ def presencia(hoy):
     return {'hora': int(time.time()), 'desde': desde, 'hasta': hasta, 'fuente': 'Global Fishing Watch (CC BY-NC 4.0)', 'celdas': filas, 'faltan': faltan}
 
 
+def identidades(ids):
+    """Matrícula, medidas y dueños según los registros, de a 40 barcos."""
+    de_id = {v: k for k, v in ids.items()}
+    salida, faltan, lista = {}, [], list(ids.values())
+    for i in range(0, len(lista), 40):
+        parametros = {'datasets[0]': 'public-global-vessel-identity:latest'}
+        parametros.update({f'ids[{n}]': v for n, v in enumerate(lista[i:i + 40])})
+        try:
+            entradas = pedir('vessels', parametros).get('entries', [])
+        except Exception as e:
+            print('registros ->', e, file=sys.stderr)
+            faltan.append('registros')
+            break
+        for x in entradas:
+            propio = x.get('selfReportedInfo') or []
+            propio = propio if isinstance(propio, list) else [propio]
+            suyos = [p.get('id') for p in propio] + [c.get('vesselId') for c in x.get('combinedSourcesInfo') or []]
+            mmsi = next((de_id[v] for v in suyos if v in de_id), None)
+            if not mmsi:
+                continue
+            r = (x.get('registryInfo') or [{}])[0]
+            omi = next((p.get('imo') for p in [r, *propio] if p.get('imo')), None)
+            sd = next((p.get('callsign') for p in [r, *propio] if p.get('callsign')), None)
+            duenos = []
+            for d in x.get('registryOwners') or []:
+                fila = [(d.get('name') or '')[:80], d.get('flag') or '', (d.get('dateFrom') or '')[:10], (d.get('dateTo') or '')[:10]]
+                if fila[0] and fila[0] not in [f[0] for f in duenos]:
+                    duenos.append(fila)
+            salida[mmsi] = {k: v for k, v in (('omi', omi), ('sd', sd), ('eslora', r.get('lengthM')), ('arqueo', r.get('tonnageGt')), ('duenos', duenos[:4])) if v}
+    return salida, faltan
+
+
+def registros(desde, hasta):
+    """Lo que hay de cada barco de los encuentros y merodeos: dueño, puertos donde entró y cuándo apagó la señal."""
+    faltan, buques = [], {}
+
+    def ficha(e):
+        v = e.get('vessel') or {}
+        nombre, bandera, mmsi, tipo = barco(v)
+        if not mmsi or tipo == 'gear':
+            return None
+        f = buques.setdefault(mmsi, {})
+        if nombre:
+            f.update(nombre=nombre, bandera=bandera, tipo=tipo)
+        return f
+
+    # señales apagadas a propósito en toda la región: suma barcos que no aparecen en encuentros ni merodeos
+    try:
+        for e in hechos('public-global-gaps-events:latest', desde, hasta):
+            f = ficha(e)
+            if f is not None and e.get('position'):
+                f.setdefault('apagones', []).append([e['start'][:10], horas(e), round(e['position']['lat'], 3), round(e['position']['lon'], 3)])
+    except Exception as e:
+        print('apagones ->', e, file=sys.stderr)
+        faltan.append('apagones')
+    ids = dict(list(IDS.items())[:1200])
+    de_registro, otros = identidades(ids)
+    faltan += otros
+    for mmsi, datos in de_registro.items():
+        buques.setdefault(mmsi, {}).update(datos)
+    lista = list(ids.values())
+    try:
+        for i in range(0, len(lista), 50):
+            for e in hechos('public-global-port-visits-events:latest', desde, hasta, {'vessels': lista[i:i + 50], 'confidences': ['4']}):
+                f, p = ficha(e), e.get('port_visit') or {}
+                a = p.get('startAnchorage') or {}
+                if f is not None and a.get('name'):
+                    f.setdefault('puertos', []).append([e['start'][:10], a['name'][:40], a.get('flag') or '', round(p.get('durationHrs') or 0)])
+    except Exception as e:
+        print('puertos ->', e, file=sys.stderr)
+        faltan.append('puertos')
+    for f in buques.values():
+        for k in ('apagones', 'puertos'):
+            if k in f:
+                f[k] = sorted(f[k], reverse=True)[:12]
+    return {'hora': int(time.time()), 'desde': desde, 'hasta': hasta, 'fuente': 'Global Fishing Watch (CC BY-NC 4.0)', 'buques': buques, 'faltan': faltan}
+
+
 def main(salida):
     if not os.environ.get('GFW_TOKEN'):
         sys.exit('Falta el secreto GFW_TOKEN')
@@ -186,6 +270,11 @@ def main(salida):
         sys.exit('No llegó ningún dato: no se publica')     # queda la foto del día anterior
     with open(salida, 'w', encoding='utf-8') as f:
         json.dump(j, f, ensure_ascii=False, separators=(',', ':'))
+    reg = registros(desde, hasta)
+    if reg['buques']:
+        with open(os.path.join(os.path.dirname(os.path.abspath(salida)), 'buques.json'), 'w', encoding='utf-8') as f:
+            json.dump(reg, f, ensure_ascii=False, separators=(',', ':'))
+    print(len(reg['buques']), 'buques con registros · faltan:', reg['faltan'])
     mar = presencia(hoy)
     if mar['celdas']:                       # va aparte: la pantalla que lo usa lo pide sola
         with open(os.path.join(os.path.dirname(os.path.abspath(salida)), 'mar.json'), 'w', encoding='utf-8') as f:
